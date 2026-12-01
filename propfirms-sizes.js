@@ -1,4 +1,4 @@
-/* Prop firm tracker: rules AND PRICES for each account size. Checked November 2026 from public trackers
+/* Prop firm tracker: rules AND PRICES for each account size. Checked December 2026 from public trackers
    (mainly thegodfunded.com challenge tables, plus review sites; they sometimes disagree: "≈" marks an approximate or disputed value).
    Prices are in USD, ORIGINAL list prices before discount codes. "/mo" = monthly subscription. Always confirm on the firm's official site.
    Futures firms: dollar tables per size  -> rows:{ "$50K":{t,dd,dl,ct,days,price} }
@@ -36,9 +36,9 @@ daytraders:{progs:[{name:"Static",ddT:"Static",rows:{"$25K":{t:2500,dd:750,price
  {name:"Trail",ddT:"Trailing (intraday)",rows:{"$25K":{t:1500},"$50K":{t:3000,price:"379 + 130 activation"},"$100K":{t:6000},"$150K":{t:9000,dd:4500,ct:"24 minis / 240 micros"}}},
  {name:"S2F (straight to funded)",ddT:"End of day",rows:{"$25K":{dd:1000,price:222},"$50K":{dd:2500,price:297},"$150K":{dd:6000,price:495}},note:"No evaluation and no profit target."}]},
 earn2trade:{progs:[{name:"Trader Career Path",ddT:"End of day",
-  rows:{"$25K":{t:1750,dd:1500,dl:550,ct:"2",price:"150/mo"},"$50K":{t:3000,dd:2000,dl:1100,ct:"6",price:"190/mo"},"$100K":{t:6000,dd:3500,dl:2200,ct:"12",price:"350/mo"}},
+  rows:{"$25K":{t:1750,dd:1500,dl:550,ct:"2",price:"150/mo"},"$50K":{t:3000,dd:2000,dl:1100,ct:"4",price:"190/mo"},"$100K":{t:6000,dd:3500,dl:2200,ct:"8",price:"350/mo"}},
   note:"CME futures only. Close by 3:50 PM Chicago time. Bigger sizes come by climbing the ladder."},
- {name:"Gauntlet Mini",ddT:"End of day",rows:{"$50K":{t:3000,dd:2000,dl:1100,ct:"6",price:170},"$100K":{price:315},"$150K":{price:375},"$200K":{price:550}},
+ {name:"Gauntlet Mini",ddT:"End of day",rows:{"$50K":{t:3000,dd:2000,dl:1100,ct:"4",price:170},"$100K":{price:315},"$150K":{price:375},"$200K":{price:550}},
   note:"$139 activation fee taken from the first withdrawal."}]},
 elitetrader:{progs:[{name:"1-Step",ddT:"Trailing",rows:{"$50K":{t:3000,dd:2000,dl:0,ct:"8 minis / 80 micros",price:"207/mo"},"$100K":{t:6000,dd:3000,dl:0,ct:"14 minis / 140 micros",price:"257/mo"},"$150K":{t:9000,dd:5000,dl:0,ct:"18 minis / 180 micros",price:"347/mo"}}},
  {name:"End of Day",ddT:"Trailing (end of day)",rows:{"$50K":{t:3000,dd:2000,dl:1100,price:"347/mo"},"$100K":{t:6000,dd:3500,dl:2200,price:"487/mo"}}},

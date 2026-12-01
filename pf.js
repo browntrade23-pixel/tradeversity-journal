@@ -8,7 +8,7 @@ function pfCompare(){const P=window.PropFirms,ids=S._pfCmp||[],F=ids.map(id=>P.f
    <div class="tw"><table class="t pf-cmp"><tr><th></th>${F.map(f=>`<th>${pfLogo(f)}<b data-notr>${esc(f.name)}</b></th>`).join("")}</tr>
    ${rows.map(([l,fn])=>`<tr><td><b>${esc(I18N.t(l))}</b></td>${F.map(f=>`<td data-notr>${l==="Discount"?fn(f):esc(fn(f))}</td>`).join("")}</tr>`).join("")}
    <tr><td></td>${F.map(f=>`<td><button class="btn sm pri" type="button" data-cmpopen="${f.id}">${esc(I18N.t("Open"))} ›</button></td>`).join("")}</tr></table></div>
-   <p class="mut" style="font-size:12px;margin:10px 0 0"><span>Rules checked in November 2026 from public sources. Always confirm on the firm's official website before buying.</span></p>`);
+   <p class="mut" style="font-size:12px;margin:10px 0 0"><span>Rules checked in December 2026 from public sources. Always confirm on the firm's official website before buying.</span></p>`);
   $("#mx").onclick=closeModal;$$("[data-cmpopen]").forEach(b=>b.onclick=()=>{closeModal();S._pfId=b.dataset.cmpopen;render();window.scrollTo(0,0)})}
 function pfQuiz(){const P=window.PropFirms,A={type:S._pfType||"futures",budget:"any",dz:"yes",dd:"any"};
   const q=(k,t,opts)=>`<div class="qz-q"><b>${esc(I18N.t(t))}</b><div class="seg" data-qz="${k}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" class="${A[k]===v?"on":""}">${esc(I18N.t(l))}</button>`).join("")}</div></div>`;
@@ -51,7 +51,7 @@ function vPropFirms(el){const P=window.PropFirms;if(!P){el.innerHTML='<div class
      :`<div class="card empty">No prop firm found.</div>`}</div>
    <div class="card pf-common"><h3>🕵️ Rules that hide in almost every prop firm</h3><p class="mut" style="font-size:13px;margin-top:-4px">Read the FAQ and terms for these before you pay. They break more accounts than the profit target.</p>
     <div class="pfc-grid">${pfCommon().map(([ic,t,d])=>`<div class="pfc" data-notr><span class="pfc-ic">${ic}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`).join("")}</div></div>
-   <p class="mut pf-disc">ℹ️ <span>Rules checked in November 2026 from public sources. Prop firms change rules often: always confirm on the firm's official website before buying. Algeria availability comes from published restricted-country lists; ✅ means accepted, ⛔ means restricted.</span></p>`;
+   <p class="mut pf-disc">ℹ️ <span>Rules checked in December 2026 from public sources. Prop firms change rules often: always confirm on the firm's official website before buying. Algeria availability comes from published restricted-country lists; ✅ means accepted, ⛔ means restricted.</span></p>`;
   $$("[data-pft]",el).forEach(b=>b.onclick=()=>{S._pfType=b.dataset.pft;render()});
   $$("[data-pf]",el).forEach(b=>b.onclick=()=>{S._pfId=b.dataset.pf;S._couponTried=false;render();window.scrollTo(0,0)});
   const qi=$("#pfQ",el);qi.oninput=()=>{S._pfQ=qi.value;const p=qi.selectionStart;render();const n=$("#pfQ");n.focus();n.setSelectionRange(p,p)};
@@ -79,7 +79,7 @@ function vPropFirm(el,f){const d=PFDZ[f.dz]||PFDZ.check;f=Object.assign({},f,pfL
     ${sec("🕵️","Funded phase: hidden rules",f.fundedH,"hid")}
    </div>
    ${sec("💸","Withdrawal conditions",f.payout,"pay")}
-   <p class="mut pf-disc">ℹ️ <span>Checked in November 2026. Rules change often and can differ between plans. Confirm everything on the official website before buying.</span></p>
+   <p class="mut pf-disc">ℹ️ <span>Checked in December 2026. Rules change often and can differ between plans. Confirm everything on the official website before buying.</span></p>
   </div>`;
   $("#pfBack").onclick=()=>{S._pfId=null;render();window.scrollTo(0,0)};bindSizeCard(f)}
 const usd=v=>v==null||v===""?null:typeof v==="number"?money(v,0):"$"+String(v).replace(/^~/,"≈ ");
@@ -141,7 +141,7 @@ function sizeCard(f){const D=(window.PF_SIZES||{})[f.id],progs=D?D.progs:[];
    ${cover&&tiles?`<div class="sz-grid">${tiles}</div>${P.note?`<p class="sz-note" data-notr>💡 ${esc(P.note)}</p>`:""}${couponBox(f,P,size)}`
      :`<div class="sz-none">ℹ️ <span>No numbers for this size in this plan yet. Try another size.</span></div>`}
    <p class="mut" style="font-size:12px;margin:10px 0 0" data-notr>${esc(f.plans||"")}</p>
-   <p class="mut sz-src"><span>Figures reported by review sites, checked November 2026. Confirm on the official website before buying.</span></p>`}
+   <p class="mut sz-src"><span>Figures reported by review sites, checked December 2026. Confirm on the official website before buying.</span></p>`}
 /* ---------- partner coupon codes: which firm each code works on, the discount and the offer link ----------
    To add a code for another firm: COUPONS.CODE = { firmId:{pct:XX, url:"https://..."} } */
 const dealFor=(code,fid,P)=>{const d=COUPONS[code]&&COUPONS[code][fid];return d&&(!d.prog||(P&&P.name.startsWith(d.prog)))?d:null};

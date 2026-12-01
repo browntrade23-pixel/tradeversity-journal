@@ -1,4 +1,4 @@
-/* Prop firm tracker data. Last checked: November 2026.
+/* Prop firm tracker data. Last checked: December 2026.
    Sources: each firm's public rules as reported by review trackers in 2026, plus Algeria lists
    (bestprops.com "restricted in Algeria", reviewed against official sources Nov 12 2026; proptraderz.com 36-firm futures list).
    Rules change often: every firm page links to the official site. dz: yes = accepts Algeria, no = blocks Algeria,
@@ -6,7 +6,7 @@
    Rule lines are [label key, short text]. Label keys are in LABELS. Translations: propfirms-fr.js / propfirms-ar.js
    hold the same texts in the same order (one string per line). When you add or change a line here, change it there too. */
 (function(){
-const CHECKED="2026-11";
+const CHECKED="2026-12";
 const LABELS={t:"Profit target",dd:"Drawdown",dl:"Daily loss",cons:"Consistency",days:"Minimum days",news:"News",hold:"Overnight / weekend",
  size:"Contracts",fee:"Fees",split:"Profit split",min:"Minimum payout",freq:"Payout timing",cap:"Payout cap",buf:"Buffer",ban:"Not allowed",note:"Good to know",acct:"Account"};
 const F=[

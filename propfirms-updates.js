@@ -2,6 +2,7 @@
    Newest first. Each entry: { date:"YYYY-MM-DD", kind:"price"|"discount"|"rule"|"firm"|"algeria", firm:"Name", text:"what changed (old → new)" }
    The twice-monthly update ADDS an entry for every change it makes (prices, discounts, rules, new firms, Algeria status). */
 window.PF_UPDATES=[
+  {date:"2026-12-01",kind:"rule",firm:"Earn2Trade",text:"Contract limits (official pages): Trader Career Path 50K 6 → 4, 100K 12 → 8; Gauntlet Mini 50K 6 → 4."},
   {date:"2026-11-18",kind:"price",firm:"Topstep",text:"150K Trading Combine: ≈$149–199/mo → $199/mo (official pricing page). No-activation plan: ≈$109–209/mo → ≈$85–199/mo."},
   {date:"2026-11-18",kind:"rule",firm:"Earn2Trade",text:"TCP 25K contract limit: 3 → 2 (official page)."},
   {date:"2026-11-17",kind:"firm",firm:"Equity Edge",text:"Added (CFD): 1-Step & 2-Step Legacy / Swift / Flagship + Instant, $2.5K–$200K, MT5 / Match-Trader, 80–90% split. Prices from review sites (official price shown at checkout)."},
