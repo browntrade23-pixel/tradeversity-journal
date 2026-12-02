@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Cerebra by TDV</title>
+<meta name="theme-color" content="#06060b">
+<link rel="icon" href="assets/logo-192.png">
+<link rel="preload" href="../fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/cb.css?v=1">
+<style>
+/* Start screen of the Cerebra phone app (the Android app opens this page first). */
+html,body{height:100%}
+.st{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 20px calc(22px + env(safe-area-inset-bottom));text-align:center;gap:14px;max-width:460px;margin:0 auto}
+.st .orb{width:180px;height:180px;position:relative}
+.st .orb img{width:100%;height:100%;filter:drop-shadow(0 20px 40px rgba(245,185,66,.25));animation:float 7s ease-in-out infinite}
+.st h1{font-size:30px;margin:0}.st h1 small{display:block;font-size:13px;font-weight:600;letter-spacing:.14em;color:var(--gold2);text-transform:uppercase;margin-bottom:6px}
+.st .sub{color:var(--mut);margin:0}
+.st .main{width:100%;padding:16px;font-size:17px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.grid2 .btn{width:100%;padding:13px 10px;font-size:14.5px;flex-direction:column;gap:4px;border-radius:18px}
+.grid2 .btn span:first-child{font-size:20px}
+.foot{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12.5px}.foot a{color:var(--mut)}
+.chk{justify-content:center}
+.spl{display:grid;gap:12px;justify-items:center}
+.bar{width:180px;height:4px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width 1.4s linear}
+.langs{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-end:14px}
+.ver{font-size:11.5px;color:#6f6c79}
+</style>
+<script>
+window.T={
+fr:{k:"Lecteur de formations sécurisé",sub:"Vos leçons protégées, sur cet appareil uniquement.",go:"Ouvrir mon cours",go2:"Formation TRADEVERSITY",acc:"Compte Cerebra",sec:"La protection",help:"Aide",web:"Site Cerebra",
+skip:"Ouvrir directement mon cours la prochaine fois",opening:"Ouverture de votre cours…",home:"Accueil Cerebra",priv:"Confidentialité",terms:"Conditions",aup:"Règles d'utilisation",
+note:"Captures et enregistrements d'écran sortent noirs dans cette application."},
+ar:{k:"المشغّل الآمن للدورات",sub:"دروسك محمية، على هذا الجهاز فقط.",go:"افتح دورتي",go2:"دورة TRADEVERSITY",acc:"حساب Cerebra",sec:"الحماية",help:"المساعدة",web:"موقع Cerebra",
+skip:"افتح دورتي مباشرة في المرة القادمة",opening:"جارٍ فتح دورتك…",home:"واجهة Cerebra",priv:"الخصوصية",terms:"الشروط",aup:"قواعد الاستخدام",
+note:"لقطات الشاشة وتسجيلها تظهر سوداء داخل هذا التطبيق."}};
+</script>
+<script src="assets/cb.js?v=1" defer></script>
+</head>
+<body data-bare>
+<main id="main">
+ <div class="langs" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="fr">FR</button><button type="button" data-l="ar">ع</button></div>
+
+ <!-- short splash when the student chose to go straight to the course -->
+ <div class="st" id="vSplash" hidden>
+  <div class="orb"><img src="assets/orb-640.webp" width="180" height="180" alt=""></div>
+  <div class="spl"><b data-t="opening">Opening your course…</b><div class="bar"><i id="barI"></i></div>
+   <button class="btn sm" type="button" id="stay" data-t="home">Cerebra home</button></div>
+ </div>
+
+ <div class="st" id="vHome" hidden>
+  <div class="orb"><img src="assets/orb-640.webp" width="180" height="180" alt="Cerebra by TDV"></div>
+  <h1><small data-t="k">The secure course player</small>Cerebra <span style="color:var(--mut);font-weight:600;font-size:18px">by TDV</span></h1>
+  <p class="sub" data-t="sub">Your lessons, protected, on this device only.</p>
+  <a class="btn gold main" id="goCourse" href="https://jointradeversity.com/?app=android#course"><span data-t="go">Open my course</span></a>
+  <p class="mut" style="margin:-6px 0 0;font-size:12.5px" data-t="go2">TRADEVERSITY Mentorship</p>
+  <div class="grid2">
+   <a class="btn" href="account.html"><span aria-hidden="true">👤</span><span data-t="acc">Cerebra account</span></a>
+   <a class="btn" href="security.html"><span aria-hidden="true">🛡️</span><span data-t="sec">Protection</span></a>
+   <a class="btn" href="https://jointradeversity.com/support.html"><span aria-hidden="true">💬</span><span data-t="help">Help</span></a>
+   <a class="btn" href="index.html"><span aria-hidden="true">🧠</span><span data-t="web">Cerebra website</span></a>
+  </div>
+  <label class="chk"><input type="checkbox" id="skip" checked><span data-t="skip">Open my course directly next time</span></label>
+  <p class="mut" style="font-size:12.5px;margin:0" data-t="note">Screenshots and screen recordings come out black in this app.</p>
+  <div class="foot"><a href="privacy.html" data-t="priv">Privacy</a><a href="terms.html" data-t="terms">Terms</a><a href="acceptable-use.html" data-t="aup">Acceptable use</a></div>
+  <div class="ver" id="ver"></div>
+ </div>
+</main>
+<script>
+/* First load after the app starts: if the student chose "open my course directly", show a 1.4 s splash with a
+   "Cerebra home" button, then go to the course (replace: Back then closes the app instead of looping here).
+   Any later visit in the same app session (Back from the account page, etc.) shows the start screen. */
+window.onReady=function(){
+  var $=function(id){return document.getElementById(id)},skip=false,first=false,timer;
+  try{skip=localStorage.getItem("cb_app_skip")==="1";first=!sessionStorage.getItem("cb_app_seen");sessionStorage.setItem("cb_app_seen","1")}catch(e){}
+  var m=/TradeversityApp\/([\d.]+)/.exec(navigator.userAgent);$("ver").textContent=m?"Cerebra by TDV · Android "+m[1]:"";
+  var course=$("goCourse").href;
+  function home(){clearTimeout(timer);$("vSplash").hidden=true;$("vHome").hidden=false}
+  $("skip").checked=skip||localStorage.getItem("cb_app_skip")===null;
+  $("skip").onchange=function(){try{localStorage.setItem("cb_app_skip",$("skip").checked?"1":"0")}catch(e){}};
+  $("goCourse").onclick=function(e){e.preventDefault();try{localStorage.setItem("cb_app_skip",$("skip").checked?"1":"0")}catch(_){}location.href=course};
+  if(skip&&first&&m){$("vSplash").hidden=false;requestAnimationFrame(function(){$("barI").style.width="100%"});
+    $("stay").onclick=home;timer=setTimeout(function(){location.replace(course)},1400)}
+  else home();
+};
+</script>
+</body>
+</html>
