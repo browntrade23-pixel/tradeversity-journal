@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Request early access · Cerebra by TDV</title>
+<meta name="description" content="Request early access to Cerebra by TDV, the secure player for video courses, or contact the Cerebra team.">
+<link rel="canonical" href="https://jointradeversity.com/cerebra/contact.html">
+<meta name="theme-color" content="#06060b">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Cerebra by TDV"><meta property="og:title" content="Request early access · Cerebra by TDV">
+<meta property="og:image" content="https://jointradeversity.com/cerebra/assets/share-card.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/logo-192.png">
+<link rel="preload" href="../fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/cb.css?v=1">
+<script>
+window.T={
+fr:{k:"Accès anticipé",h1:"Demander l'accès anticipé",l:"Parlez-nous de votre formation : nous contactons les créateurs un par un par e-mail. Aucun paiement n'est demandé.",
+fn:"Votre nom",fe:"Votre e-mail",fk:"Vous êtes",k1:"Créateur de formations",k2:"Élève d'un créateur",k3:"Autre",fp:"Offre qui vous intéresse",pl0:"Je ne sais pas encore",pl1:"Créateur",pl2:"Académie",pl3:"Sur mesure",
+fa:"Nombre d'élèves",a0:"Je ne sais pas",fw:"Où vendez-vous votre formation aujourd'hui ? (facultatif)",fwp:"Ex. : site, Telegram, Udemy…",fm:"Votre message",fmp:"Ce que vous enseignez, vos besoins, vos questions…",
+agree:"J'accepte la <a href=\"privacy.html\" target=\"_blank\">politique de confidentialité</a> : mes informations servent uniquement à répondre à ma demande.",send:"Envoyer la demande",sending:"Envoi…",
+ok:"Merci ! Votre demande est bien reçue. Nous vous répondons par e-mail.",e_name:"Écrivez votre nom.",e_msg:"Votre message doit contenir au moins 10 caractères.",e_agree:"Cochez la case pour accepter la politique de confidentialité.",e_many:"Trop de demandes envoyées récemment. Réessayez plus tard.",
+safe:"N'envoyez jamais de mot de passe. L'équipe Cerebra ne vous le demandera jamais.",tv:"Élève TRADEVERSITY avec un problème de compte ou de cours ? Utilisez le <a href=\"https://jointradeversity.com/support.html#contact\">support TRADEVERSITY</a>."},
+ar:{k:"الوصول المبكر",h1:"اطلب الوصول المبكر",l:"حدّثنا عن دورتك: نتواصل مع صنّاع الدورات واحداً تلو الآخر عبر البريد. لا يُطلب أي دفع.",
+fn:"اسمك",fe:"بريدك الإلكتروني",fk:"أنت",k1:"صانع دورات",k2:"طالب لدى صانع دورات",k3:"أخرى",fp:"العرض الذي يهمك",pl0:"لا أعرف بعد",pl1:"صانع دورة",pl2:"أكاديمية",pl3:"حسب الطلب",
+fa:"عدد الطلاب",a0:"لا أعرف",fw:"أين تبيع دورتك اليوم؟ (اختياري)",fwp:"مثلاً: موقع، تيليغرام، Udemy…",fm:"رسالتك",fmp:"ما تدرّسه، احتياجاتك، أسئلتك…",
+agree:"أوافق على <a href=\"privacy.html\" target=\"_blank\">سياسة الخصوصية</a>: معلوماتي تُستعمل فقط للرد على طلبي.",send:"إرسال الطلب",sending:"جارٍ الإرسال…",
+ok:"شكراً! وصل طلبك. سنرد عليك عبر البريد الإلكتروني.",e_name:"اكتب اسمك.",e_msg:"يجب أن تحتوي رسالتك على 10 أحرف على الأقل.",e_agree:"ضع علامة للموافقة على سياسة الخصوصية.",e_many:"أُرسلت طلبات كثيرة مؤخراً. حاول لاحقاً.",
+safe:"لا ترسل كلمة مرور أبداً. فريق Cerebra لن يطلبها منك.",tv:"طالب في TRADEVERSITY ولديك مشكلة في الحساب أو الدورة؟ استعمل <a href=\"https://jointradeversity.com/support.html#contact\">دعم TRADEVERSITY</a>."}};
+</script>
+<script src="../vendor/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="assets/cb-config.js?v=1"></script>
+<script src="assets/cb.js?v=1" defer></script>
+<script src="assets/cb-auth.js?v=1" defer></script>
+</head>
+<body>
+<main id="main">
+ <div class="auth" style="max-width:620px">
+  <span class="kicker"><span class="dot"></span><span data-t="k">Early access</span></span>
+  <h1 style="margin-top:10px" data-t="h1">Request early access</h1>
+  <p class="lead" style="font-size:16px" data-t="l">Tell us about your course: we contact creators one by one by email. No payment is asked.</p>
+  <div class="notice" id="gate" hidden></div>
+  <form class="card form" id="f" novalidate style="margin-top:14px">
+   <div class="grid g2" style="gap:14px">
+    <label class="f"><span data-t="fn">Your name</span><input class="i" name="name" autocomplete="name" maxlength="80" required></label>
+    <label class="f"><span data-t="fe">Your email</span><input class="i" name="email" type="email" autocomplete="email" maxlength="200" required></label>
+   </div>
+   <div class="f"><span data-t="fk">You are</span><div class="seg" style="grid-template-columns:repeat(3,1fr)" role="radiogroup">
+    <label><input type="radio" name="kind" value="creator" checked><span data-t="k1">A course creator</span></label>
+    <label><input type="radio" name="kind" value="student"><span data-t="k2">A creator's student</span></label>
+    <label><input type="radio" name="kind" value="other"><span data-t="k3">Other</span></label></div></div>
+   <div class="grid g2" style="gap:14px">
+    <label class="f"><span data-t="fp">Plan you're interested in</span><select class="i" name="plan"><option value="" data-t="pl0">Not sure yet</option><option value="creator" data-t="pl1">Creator</option><option value="academy" data-t="pl2">Academy</option><option value="custom" data-t="pl3">Custom</option></select></label>
+    <label class="f"><span data-t="fa">Number of students</span><select class="i" name="audience"><option value="" data-t="a0">I don't know</option><option value="<50">&lt; 50</option><option value="50-200">50 – 200</option><option value="200-1000">200 – 1,000</option><option value="1000+">1,000 +</option></select></label>
+   </div>
+   <label class="f"><span data-t="fw">Where do you sell your course today? (optional)</span><input class="i" name="platform" maxlength="200" data-tp="fwp" placeholder="e.g. website, Telegram, Udemy…"></label>
+   <label class="f"><span data-t="fm">Your message</span><textarea class="i" name="message" minlength="10" maxlength="2000" required data-tp="fmp" placeholder="What you teach, what you need, your questions…"></textarea></label>
+   <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+   <label class="chk"><input type="checkbox" name="agree"><span data-t="agree">I accept the <a href="privacy.html" target="_blank">privacy policy</a>: my details are used only to answer my request.</span></label>
+   <div class="msg" id="msg" role="status"></div>
+   <button class="btn gold" type="submit" id="send" data-t="send">Send my request</button>
+   <p class="mut" style="font-size:13px;margin:0" data-t="safe">Never send a password. The Cerebra team will never ask you for it.</p>
+  </form>
+  <p class="mut" style="font-size:14px;margin-top:14px" data-t="tv">TRADEVERSITY student with an account or course problem? Use <a href="https://jointradeversity.com/support.html#contact">TRADEVERSITY support</a>.</p>
+ </div>
+</main>
+<script>
+window.onReady=function(){
+  var f=document.getElementById("f"),btn=document.getElementById("send"),plan=new URLSearchParams(location.search).get("plan");
+  if(["creator","academy","custom"].indexOf(plan)>=0)f.plan.value=plan;
+  if(!CBA.gate("gate"))return;
+  f.addEventListener("submit",async function(e){e.preventDefault();var t=function(k,en){return CB.t(k,en)};
+    if(f.website.value){CBA.say("msg","good",t("ok","Thank you! Your request has arrived. We'll answer you by email."));f.reset();return}
+    var name=f.name.value.trim(),email=f.email.value.trim().toLowerCase(),msg=f.message.value.trim();
+    if(name.length<2){CBA.say("msg","bad",t("e_name","Write your name."));f.name.focus();return}
+    if(!CBA.okMail(email)){CBA.say("msg","bad",CBA.m("mail"));f.email.focus();return}
+    if(msg.length<10){CBA.say("msg","bad",t("e_msg","Your message needs at least 10 characters."));f.message.focus();return}
+    if(!f.agree.checked){CBA.say("msg","bad",t("e_agree","Tick the box to accept the privacy policy."));return}
+    btn.disabled=true;btn.textContent=t("sending","Sending…");CBA.say("msg");
+    try{var r=await CB.sb().from("cb_requests").insert({name:name.slice(0,80),email:email,kind:f.kind.value,plan:f.plan.value,audience:f.audience.value,platform:f.platform.value.trim().slice(0,200),message:msg.slice(0,2000),lang:CB.lang});
+      if(r.error)throw r.error;CBA.say("msg","good",t("ok","Thank you! Your request has arrived. We'll answer you by email."));f.reset();
+    }catch(err){CBA.say("msg","bad",/too_many/.test(String(err.message||err))?t("e_many","Too many requests were sent recently. Please try again later."):CBA.err(err))}
+    btn.disabled=false;btn.textContent=t("send","Send my request")});
+};
+</script>
+</body>
+</html>

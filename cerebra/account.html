@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>My account · Cerebra by TDV</title>
+<meta name="theme-color" content="#06060b">
+<link rel="icon" href="assets/logo-192.png">
+<link rel="preload" href="../fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/cb.css?v=1">
+<style>.req{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}.req:last-child{border:0}
+.st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08);white-space:nowrap;align-self:flex-start}.st.new{color:var(--gold2)}.st.contacted{color:#9ec3ff}.st.accepted{color:var(--ok)}.st.declined{color:var(--mut)}
+.danger{border-color:rgba(239,106,90,.35)}</style>
+<script>
+window.T={
+fr:{h1:"Mon compte",hi:"Bonjour",checking:"Chargement…",p_h:"Mon profil",fn:"Nom complet",fc:"Marque ou école",fk:"Vous êtes",k1:"Créateur de formations",k2:"Élève / autre",save:"Enregistrer",saved:"Profil enregistré.",fe:"E-mail",since:"Membre depuis",
+r_h:"Mes demandes d'accès",r_none:"Aucune demande pour l'instant.",r_new:"Nouvelle demande",s_new:"Reçue",s_contacted:"En discussion",s_accepted:"Acceptée",s_declined:"Clôturée",
+a_h:"Les applications Cerebra",a_p:"Aujourd'hui, les applications Cerebra ouvrent les formations TRADEVERSITY. Pour les créateurs en accès anticipé, nous configurons votre formation avec vous.",a_w:"Windows",a_a:"Android",
+s_h:"Sécurité",pw:"Changer mon mot de passe",out:"Se déconnecter",outall:"Se déconnecter de tous les appareils",
+d_h:"Supprimer mon compte",d_p:"Supprime définitivement votre compte Cerebra, votre profil et vos demandes. Cette action est irréversible.",d_l:"Tapez SUPPRIMER pour confirmer",d_go:"Supprimer définitivement",d_word:"SUPPRIMER",d_done:"Compte supprimé.",
+e_login:"Connectez-vous pour voir votre compte."},
+ar:{h1:"حسابي",hi:"مرحباً",checking:"جارٍ التحميل…",p_h:"ملفي",fn:"الاسم الكامل",fc:"العلامة أو المدرسة",fk:"أنت",k1:"صانع دورات",k2:"طالب / أخرى",save:"حفظ",saved:"تم حفظ الملف.",fe:"البريد الإلكتروني",since:"عضو منذ",
+r_h:"طلبات الوصول",r_none:"لا توجد طلبات حالياً.",r_new:"طلب جديد",s_new:"مستلم",s_contacted:"قيد النقاش",s_accepted:"مقبول",s_declined:"مغلق",
+a_h:"تطبيقات Cerebra",a_p:"حالياً تفتح تطبيقات Cerebra دورات TRADEVERSITY. لصنّاع الدورات في الوصول المبكر، نجهّز دورتك معك.",a_w:"ويندوز",a_a:"أندرويد",
+s_h:"الأمان",pw:"تغيير كلمة المرور",out:"تسجيل الخروج",outall:"تسجيل الخروج من كل الأجهزة",
+d_h:"حذف حسابي",d_p:"يحذف نهائياً حسابك في Cerebra وملفك وطلباتك. لا يمكن التراجع عن ذلك.",d_l:"اكتب حذف للتأكيد",d_go:"حذف نهائي",d_word:"حذف",d_done:"تم حذف الحساب.",
+e_login:"سجّل الدخول لرؤية حسابك."}};
+</script>
+<script src="../vendor/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="assets/cb-config.js?v=1"></script>
+<script src="assets/cb.js?v=1" defer></script>
+<script src="assets/cb-auth.js?v=1" defer></script>
+</head>
+<body>
+<main id="main">
+ <div class="auth" style="max-width:720px">
+  <h1 data-t="h1">My account</h1>
+  <div class="notice" id="gate" hidden></div>
+  <p class="mut" id="loading" data-t="checking">Loading…</p>
+  <div id="acc" hidden style="display:grid;gap:16px;margin-top:14px">
+   <div class="card"><h3><span data-t="hi">Hello</span>, <span id="hiName"></span></h3>
+    <p class="mut" style="margin:0"><span data-t="fe">Email</span>: <b id="email" dir="ltr"></b> · <span data-t="since">Member since</span> <span id="since"></span></p></div>
+   <form class="card form" id="fp" novalidate><h3 data-t="p_h">My profile</h3>
+    <div class="grid g2" style="gap:14px"><label class="f"><span data-t="fn">Full name</span><input class="i" name="full_name" maxlength="80" autocomplete="name"></label>
+     <label class="f"><span data-t="fc">Brand or school</span><input class="i" name="company" maxlength="120" autocomplete="organization"></label></div>
+    <div class="f"><span data-t="fk">You are</span><div class="seg" role="radiogroup"><label><input type="radio" name="kind" value="creator"><span data-t="k1">A course creator</span></label><label><input type="radio" name="kind" value="student"><span data-t="k2">Student / other</span></label></div></div>
+    <div class="msg" id="msgP" role="status"></div><button class="btn pri sm" type="submit" data-t="save" style="justify-self:start">Save</button></form>
+   <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 data-t="r_h" style="margin:0">My access requests</h3><a class="btn gold sm" href="contact.html" data-t="r_new">New request</a></div><div id="reqs" style="margin-top:8px"></div></div>
+   <div class="card"><h3 data-t="a_h">The Cerebra apps</h3><p class="mut" data-t="a_p">Today the Cerebra apps open TRADEVERSITY courses. For creators in early access, we set up your course with you.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="https://jointradeversity.com/download/Cerebra-by-TDV-Setup.exe" data-t="a_w">Windows</a><a class="btn sm" href="https://jointradeversity.com/download/Cerebra-by-TDV.apk" data-t="a_a">Android</a></div></div>
+   <div class="card"><h3 data-t="s_h">Security</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="reset-password.html" id="pwBtn" data-t="pw">Change my password</a><button class="btn sm" type="button" id="out" data-t="out">Log out</button><button class="btn sm" type="button" id="outAll" data-t="outall">Log out of all devices</button></div></div>
+   <form class="card form danger" id="fd" novalidate><h3 data-t="d_h">Delete my account</h3><p class="mut" style="margin:0" data-t="d_p">Permanently deletes your Cerebra account, your profile and your requests. This can't be undone.</p>
+    <label class="f"><span data-t="d_l">Type DELETE to confirm</span><input class="i" id="dw" autocomplete="off" maxlength="20"></label><div class="msg" id="msgD" role="alert"></div>
+    <button class="btn sm" type="submit" style="justify-self:start;border-color:rgba(239,106,90,.5);color:#ffb4aa" data-t="d_go">Delete permanently</button></form>
+  </div>
+ </div>
+</main>
+<script>
+window.onReady=async function(){
+  var $=function(id){return document.getElementById(id)},t=function(k,en){return CB.t(k,en)};
+  if(!CBA.gate("gate")){$("loading").hidden=true;return}
+  var sb=CB.sb(),s=await sb.auth.getSession(),u=s.data&&s.data.session&&s.data.session.user;
+  if(!u){location.replace("login.html");return}
+  $("loading").hidden=true;$("acc").hidden=false;$("email").textContent=u.email;$("since").textContent=new Date(u.created_at).toLocaleDateString(CB.lang==="ar"?"ar-DZ":CB.lang==="fr"?"fr-FR":"en-GB");
+  try{sessionStorage.setItem("cb_reset_email",u.email)}catch(e){}
+  var fp=$("fp"),p=await sb.from("cb_profiles").select("full_name,company,kind").eq("id",u.id).maybeSingle(),pr=(p&&p.data)||{};
+  fp.full_name.value=pr.full_name||(u.user_metadata&&u.user_metadata.full_name)||"";fp.company.value=pr.company||"";(fp.querySelector('[name=kind][value="'+(pr.kind==="creator"?"creator":"student")+'"]')||{}).checked=true;
+  $("hiName").textContent=fp.full_name.value||u.email;
+  fp.addEventListener("submit",async function(e){e.preventDefault();
+    var r=await sb.from("cb_profiles").update({full_name:fp.full_name.value.trim().slice(0,80),company:fp.company.value.trim().slice(0,120),kind:fp.kind.value}).eq("id",u.id);
+    if(r.error)CBA.say("msgP","bad",CBA.err(r.error));else{CBA.say("msgP","good",t("saved","Profile saved."));$("hiName").textContent=fp.full_name.value||u.email}});
+  async function reqs(){var r=await sb.from("cb_requests").select("created_at,plan,status,message").order("created_at",{ascending:false}).limit(20),box=$("reqs");
+    if(r.error||!r.data||!r.data.length){box.innerHTML='<p class="mut" style="margin:0">'+CB.esc(t("r_none","No requests yet."))+"</p>";return}
+    box.innerHTML=r.data.map(function(x){return '<div class="req"><div><b>'+CB.esc(new Date(x.created_at).toLocaleDateString())+(x.plan?" · "+CB.esc(x.plan):"")+'</b><div class="mut" style="font-size:13.5px">'+CB.esc(String(x.message).slice(0,140))+'</div></div><span class="st '+CB.esc(x.status)+'">'+CB.esc(t("s_"+x.status,{new:"Received",contacted:"In discussion",accepted:"Accepted",declined:"Closed"}[x.status]||x.status))+"</span></div>"}).join("")}
+  reqs();window.onLang=reqs;
+  $("out").onclick=async function(){await sb.auth.signOut();location.replace("index.html")};
+  $("outAll").onclick=async function(){await sb.auth.signOut({scope:"global"});location.replace("login.html")};
+  $("fd").addEventListener("submit",async function(e){e.preventDefault();if($("dw").value.trim().toUpperCase()!==t("d_word","DELETE").toUpperCase()&&$("dw").value.trim().toUpperCase()!=="DELETE"){CBA.say("msgD","bad",t("d_l","Type DELETE to confirm"));return}
+    var r=await sb.rpc("cb_delete_me");if(r.error){CBA.say("msgD","bad",CBA.err(r.error));return}
+    try{await sb.auth.signOut()}catch(_){}CB.toast(t("d_done","Account deleted."));setTimeout(function(){location.replace("index.html")},900)});
+};
+</script>
+</body>
+</html>

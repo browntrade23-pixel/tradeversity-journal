@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Log in · Cerebra by TDV</title>
+<meta name="theme-color" content="#06060b">
+<link rel="icon" href="assets/logo-192.png">
+<link rel="preload" href="../fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/cb.css?v=1">
+<script>
+window.T={
+fr:{h1:"Se connecter",l:"Votre compte Cerebra. Élève TRADEVERSITY ? Connectez-vous plutôt sur <a href=\"https://jointradeversity.com/index.html?auth=login\">TRADEVERSITY</a>.",fe:"E-mail",fpw:"Mot de passe",show:"Afficher",hide:"Masquer",
+go:"Se connecter",going:"Connexion…",forgot:"Mot de passe oublié ?",no:"Pas encore de compte ?",signup:"Créer un compte",
+ch:"Confirmez votre e-mail",cp:"Votre e-mail n'est pas encore confirmé. Nous avons envoyé un code à 6 chiffres à",cl:"Code de vérification",cgo:"Confirmer",cgoing:"Vérification…",e_len:"Entrez le code reçu par e-mail.",ok:"Connecté ! Ouverture de votre compte…"},
+ar:{h1:"تسجيل الدخول",l:"حسابك في Cerebra. طالب في TRADEVERSITY؟ سجّل الدخول في <a href=\"https://jointradeversity.com/index.html?auth=login\">TRADEVERSITY</a> بدلاً من ذلك.",fe:"البريد الإلكتروني",fpw:"كلمة المرور",show:"إظهار",hide:"إخفاء",
+go:"تسجيل الدخول",going:"جارٍ الدخول…",forgot:"نسيت كلمة المرور؟",no:"ليس لديك حساب؟",signup:"إنشاء حساب",
+ch:"أكّد بريدك",cp:"بريدك غير مؤكَّد بعد. أرسلنا رمزاً من 6 أرقام إلى",cl:"رمز التحقق",cgo:"تأكيد",cgoing:"جارٍ التحقق…",e_len:"أدخل الرمز الذي وصلك في البريد.",ok:"تم الدخول! جارٍ فتح حسابك…"}};
+</script>
+<script src="../vendor/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="assets/cb-config.js?v=1"></script>
+<script src="assets/cb.js?v=1" defer></script>
+<script src="assets/cb-auth.js?v=1" defer></script>
+</head>
+<body>
+<main id="main">
+ <div class="auth">
+  <section id="vLogin" style="padding:0">
+   <h1 data-t="h1">Log in</h1>
+   <p class="mut" data-t="l">Your Cerebra account. TRADEVERSITY student? Log in on <a href="https://jointradeversity.com/index.html?auth=login">TRADEVERSITY</a> instead.</p>
+   <div class="notice" id="gate" hidden></div>
+   <form class="card form" id="f" novalidate style="margin-top:14px">
+    <label class="f"><span data-t="fe">Email</span><input class="i" name="email" type="email" autocomplete="email" maxlength="200" required></label>
+    <label class="f"><span data-t="fpw">Password</span><div class="pw"><input class="i" id="pw" type="password" autocomplete="current-password" maxlength="72" required><button type="button" data-eye="pw" data-t="show">Show</button></div></label>
+    <div id="cap" aria-label="Security check"></div>
+    <div class="msg" id="msg" role="alert"></div>
+    <button class="btn pri" type="submit" id="go" data-t="go">Log in</button>
+    <div class="links"><a href="reset-password.html" id="forgot" data-t="forgot">Forgot password?</a></div>
+   </form>
+   <p class="mut center" style="margin-top:14px"><span data-t="no">No account yet?</span> <a href="signup.html" data-t="signup">Create an account</a></p>
+  </section>
+  <section id="vCode" style="padding:0" hidden>
+   <h1 data-t="ch">Confirm your email</h1>
+   <p class="mut"><span data-t="cp">Your email isn't confirmed yet. We sent a 6-digit code to</span> <b id="mailShow" dir="ltr"></b>.</p>
+   <form class="card form" id="fc" novalidate autocomplete="off" style="margin-top:14px">
+    <label class="f"><span data-t="cl">Verification code</span><input class="i otp" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••"></label>
+    <div class="msg" id="msgC" role="alert"></div>
+    <button class="btn pri" type="submit" id="goC" data-t="cgo">Confirm</button>
+   </form>
+  </section>
+ </div>
+</main>
+<script>
+window.onReady=function(){
+  var $=function(id){return document.getElementById(id)},t=function(k,en){return CB.t(k,en)},f=$("f"),email="",pw="";
+  CBA.eyes();
+  /* the email typed here goes to the reset page in this tab only (never in the address bar) */
+  $("forgot").onclick=function(){try{var em=f.email.value.trim();em?sessionStorage.setItem("cb_reset_email",em):sessionStorage.removeItem("cb_reset_email")}catch(e){}};
+  if(!CBA.gate("gate"))return;
+  CBA.cap.start($("cap"));
+  CB.sb().auth.getSession().then(function(s){if(s.data&&s.data.session)location.replace("account.html")});
+  f.addEventListener("submit",async function(e){e.preventDefault();email=f.email.value.trim().toLowerCase();pw=$("pw").value;
+    if(!CBA.okMail(email)){CBA.say("msg","bad",CBA.m("mail"));return}
+    if(!pw){CBA.say("msg","bad",CBA.m("creds"));return}
+    var go=$("go");go.disabled=true;go.textContent=t("going","Logging in…");CBA.say("msg");
+    try{var tok=await CBA.cap.token();var r=await CB.sb().auth.signInWithPassword({email:email,password:pw,options:{captchaToken:tok}});
+      if(r.error)throw r.error;CBA.say("msg","good",t("ok","Logged in! Opening your account…"));location.replace("account.html");return
+    }catch(err){var c=String(err.code||"")+String(err.message||"");
+      if(/email_not_confirmed|not confirmed/i.test(c)){try{await CB.sb().auth.resend({type:"signup",email:email})}catch(_){}$("mailShow").textContent=email;$("vLogin").hidden=true;$("vCode").hidden=false;$("otp").focus()}
+      else CBA.say("msg","bad",CBA.err(err))}
+    go.disabled=false;go.textContent=t("go","Log in")});
+  $("otp").oninput=function(e){e.target.value=e.target.value.replace(/\D/g,"").slice(0,8)};
+  $("fc").addEventListener("submit",async function(e){e.preventDefault();var code=$("otp").value.trim();if(!/^\d{6,8}$/.test(code)){CBA.say("msgC","bad",t("e_len","Enter the code from the email."));return}
+    var b=$("goC");b.disabled=true;b.textContent=t("cgoing","Checking…");
+    try{var r=await CB.sb().auth.verifyOtp({email:email,token:code,type:"signup"});if(r.error)throw r.error;location.replace("account.html");return}catch(err){CBA.say("msgC","bad",CBA.err(err))}
+    b.disabled=false;b.textContent=t("cgo","Confirm")});
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Create an account · Cerebra by TDV</title>
+<meta name="theme-color" content="#06060b">
+<link rel="icon" href="assets/logo-192.png">
+<link rel="preload" href="../fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/cb.css?v=1">
+<script>
+window.T={
+fr:{h1:"Créer un compte Cerebra",l:"Pour demander l'accès, suivre vos demandes et, bientôt, gérer vos formations. Les élèves TRADEVERSITY n'en ont pas besoin.",
+fn:"Nom complet",fe:"E-mail",fk:"Vous êtes",k1:"Créateur de formations",k2:"Élève / autre",fc:"Votre marque ou école (facultatif)",fpw:"Mot de passe",fpw2:"Confirmer le mot de passe",show:"Afficher",hide:"Masquer",
+r1:"Au moins 8 caractères",r2:"Une lettre et un chiffre",r3:"Les deux mots de passe sont identiques",
+agree:"J'accepte les <a href=\"terms.html\" target=\"_blank\">conditions d'utilisation</a> et les <a href=\"acceptable-use.html\" target=\"_blank\">règles d'utilisation</a>, et j'ai lu la <a href=\"privacy.html\" target=\"_blank\">politique de confidentialité</a>.",
+adult:"J'ai 18 ans ou plus.",go:"Créer mon compte",going:"Création…",have:"Déjà un compte ?",login:"Se connecter",
+e_name:"Écrivez votre nom complet.",e_rules:"Vérifiez les règles du mot de passe.",e_agree:"Acceptez les conditions et confirmez que vous avez 18 ans ou plus.",
+ch:"Vérifiez votre e-mail",cp:"Nous avons envoyé un code à 6 chiffres à",cp2:"Tapez-le ci-dessous avant la fin du minuteur.",cl:"Code de vérification",cgo:"Confirmer",cgoing:"Vérification…",left:"Expire dans",expired:"Code expiré",
+resend:"Renvoyer le code",resendIn:"Renvoyer dans",change:"Changer d'e-mail",sent:"Code envoyé. Regardez dans la boîte de réception (et les Spams).",e_len:"Entrez le code reçu par e-mail.",done:"Compte confirmé ! Ouverture de votre compte…"},
+ar:{h1:"إنشاء حساب Cerebra",l:"لطلب الوصول ومتابعة طلباتك، وقريباً لإدارة دوراتك. طلاب TRADEVERSITY لا يحتاجونه.",
+fn:"الاسم الكامل",fe:"البريد الإلكتروني",fk:"أنت",k1:"صانع دورات",k2:"طالب / أخرى",fc:"علامتك أو مدرستك (اختياري)",fpw:"كلمة المرور",fpw2:"تأكيد كلمة المرور",show:"إظهار",hide:"إخفاء",
+r1:"8 أحرف على الأقل",r2:"حرف ورقم",r3:"كلمتا المرور متطابقتان",
+agree:"أوافق على <a href=\"terms.html\" target=\"_blank\">شروط الاستخدام</a> و<a href=\"acceptable-use.html\" target=\"_blank\">قواعد الاستخدام</a>، وقرأت <a href=\"privacy.html\" target=\"_blank\">سياسة الخصوصية</a>.",
+adult:"عمري 18 سنة أو أكثر.",go:"إنشاء حسابي",going:"جارٍ الإنشاء…",have:"لديك حساب؟",login:"تسجيل الدخول",
+e_name:"اكتب اسمك الكامل.",e_rules:"تحقق من شروط كلمة المرور.",e_agree:"وافق على الشروط وأكّد أن عمرك 18 سنة أو أكثر.",
+ch:"تفقّد بريدك",cp:"أرسلنا رمزاً من 6 أرقام إلى",cp2:"اكتبه أدناه قبل انتهاء العدّاد.",cl:"رمز التحقق",cgo:"تأكيد",cgoing:"جارٍ التحقق…",left:"ينتهي خلال",expired:"انتهت صلاحية الرمز",
+resend:"إعادة إرسال الرمز",resendIn:"إعادة الإرسال بعد",change:"تغيير البريد",sent:"تم إرسال الرمز. تفقّد صندوق الوارد (والرسائل غير المرغوب فيها).",e_len:"أدخل الرمز الذي وصلك في البريد.",done:"تم تأكيد الحساب! جارٍ فتح حسابك…"}};
+</script>
+<script src="../vendor/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="assets/cb-config.js?v=1"></script>
+<script src="assets/cb.js?v=1" defer></script>
+<script src="assets/cb-auth.js?v=1" defer></script>
+</head>
+<body>
+<main id="main">
+ <div class="auth">
+  <section id="vForm" style="padding:0">
+   <h1 data-t="h1">Create a Cerebra account</h1>
+   <p class="mut" data-t="l">To request access, follow your requests and, soon, manage your courses. TRADEVERSITY students don't need one.</p>
+   <div class="notice" id="gate" hidden></div>
+   <form class="card form" id="f" novalidate style="margin-top:14px">
+    <label class="f"><span data-t="fn">Full name</span><input class="i" name="name" autocomplete="name" maxlength="80" required></label>
+    <label class="f"><span data-t="fe">Email</span><input class="i" name="email" type="email" autocomplete="email" maxlength="200" required></label>
+    <div class="f"><span data-t="fk">You are</span><div class="seg" role="radiogroup"><label><input type="radio" name="kind" value="creator" checked><span data-t="k1">A course creator</span></label><label><input type="radio" name="kind" value="student"><span data-t="k2">Student / other</span></label></div></div>
+    <label class="f"><span data-t="fc">Your brand or school (optional)</span><input class="i" name="company" autocomplete="organization" maxlength="120"></label>
+    <label class="f"><span data-t="fpw">Password</span><div class="pw"><input class="i" id="p1" type="password" autocomplete="new-password" maxlength="72" required><button type="button" data-eye="p1" data-t="show">Show</button></div></label>
+    <label class="f"><span data-t="fpw2">Confirm password</span><div class="pw"><input class="i" id="p2" type="password" autocomplete="new-password" maxlength="72" required><button type="button" data-eye="p2" data-t="show">Show</button></div></label>
+    <div class="rules" aria-live="polite"><span id="r1">○ <span data-t="r1">At least 8 characters</span></span><span id="r2">○ <span data-t="r2">A letter and a number</span></span><span id="r3">○ <span data-t="r3">Both passwords match</span></span></div>
+    <label class="chk"><input type="checkbox" name="agree"><span data-t="agree">I accept the <a href="terms.html" target="_blank">terms of use</a> and the <a href="acceptable-use.html" target="_blank">acceptable use rules</a>, and I have read the <a href="privacy.html" target="_blank">privacy policy</a>.</span></label>
+    <label class="chk"><input type="checkbox" name="adult"><span data-t="adult">I am 18 or older.</span></label>
+    <div id="cap" aria-label="Security check"></div>
+    <div class="msg" id="msg" role="alert"></div>
+    <button class="btn pri" type="submit" id="go" data-t="go">Create my account</button>
+   </form>
+   <p class="mut center" style="margin-top:14px"><span data-t="have">Already have an account?</span> <a href="login.html" data-t="login">Log in</a></p>
+  </section>
+
+  <section id="vCode" style="padding:0" hidden>
+   <h1 data-t="ch">Check your email</h1>
+   <p class="mut"><span data-t="cp">We sent a 6-digit code to</span> <b id="mailShow" dir="ltr"></b>. <span data-t="cp2">Type it below before the timer ends.</span></p>
+   <form class="card form" id="fc" novalidate autocomplete="off" style="margin-top:14px">
+    <label class="f"><span data-t="cl">Verification code</span><input class="i otp" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••"></label>
+    <div class="timer" id="timer"><span id="tLbl">Expires in</span> <b id="tNum">2:00</b></div>
+    <div class="msg" id="msgC" role="alert"></div>
+    <button class="btn pri" type="submit" id="goC" data-t="cgo">Confirm</button>
+    <div class="links"><button type="button" id="resend" disabled><span id="rsLbl">Resend code</span></button><button type="button" id="change" data-t="change">Change email</button></div>
+   </form>
+  </section>
+ </div>
+</main>
+<script>
+window.onReady=function(){
+  var $=function(id){return document.getElementById(id)},t=function(k,en){return CB.t(k,en)},f=$("f");
+  CBA.eyes();var rr=function(){return CBA.rules("p1","p2",["r1","r2","r3"])};$("p1").oninput=rr;$("p2").oninput=rr;
+  if(!CBA.gate("gate"))return;
+  CBA.cap.start($("cap"));
+  var email="",sentAt=0,tick=null,SEC=CB.cfg.CODE_SEC||120;
+  function show(v){$("vForm").hidden=v!=="form";$("vCode").hidden=v!=="code"}
+  function timer(){var now=Date.now(),left=SEC-(now-sentAt)/1000,rs=60-(now-sentAt)/1000,end=left<=0;
+    $("timer").classList.toggle("end",end);$("tLbl").textContent=end?t("expired","Code expired"):t("left","Expires in");$("tNum").textContent=end?"0:00":CBA.fmt(left);
+    $("otp").disabled=end;$("goC").disabled=end;$("resend").disabled=rs>0;$("rsLbl").textContent=rs>0?t("resendIn","Resend in")+" "+CBA.fmt(rs):t("resend","Resend code")}
+  function openCode(){$("mailShow").textContent=email;$("otp").value="";show("code");sentAt=Date.now();clearInterval(tick);timer();tick=setInterval(timer,1000);setTimeout(function(){$("otp").focus()},60)}
+  f.addEventListener("submit",async function(e){e.preventDefault();var name=f.name.value.trim();email=f.email.value.trim().toLowerCase();
+    if(name.length<2){CBA.say("msg","bad",t("e_name","Write your full name."));return}
+    if(!CBA.okMail(email)){CBA.say("msg","bad",CBA.m("mail"));return}
+    if(!rr()){CBA.say("msg","bad",t("e_rules","Check the password rules."));return}
+    if(!f.agree.checked||!f.adult.checked){CBA.say("msg","bad",t("e_agree","Accept the terms and confirm you are 18 or older."));return}
+    var go=$("go");go.disabled=true;go.textContent=t("going","Creating…");CBA.say("msg");
+    try{var tok=await CBA.cap.token();
+      var r=await CB.sb().auth.signUp({email:email,password:$("p1").value,options:{captchaToken:tok,data:{full_name:name.slice(0,80),kind:f.kind.value,company:f.company.value.trim().slice(0,120),
+        terms_version:CB.cfg.TERMS_VERSION,terms_accepted_at:new Date().toISOString(),lang:CB.lang}}});
+      if(r.error)throw r.error;
+      /* an existing email comes back with no identities: say so instead of waiting for a code that never comes */
+      if(r.data&&r.data.user&&Array.isArray(r.data.user.identities)&&r.data.user.identities.length===0)throw {code:"user_already_exists"};
+      openCode();CBA.say("msgC","good",t("sent","Code sent. Check your inbox (and Spam)."));
+    }catch(err){CBA.say("msg","bad",CBA.err(err))}
+    go.disabled=false;go.textContent=t("go","Create my account")});
+  $("otp").oninput=function(e){var v=e.target.value.replace(/\D/g,"").slice(0,8);e.target.value=v;if(v.length===6||v.length===8)setTimeout(function(){if($("otp").value===v&&!$("goC").disabled)$("fc").requestSubmit()},250)};
+  $("fc").addEventListener("submit",async function(e){e.preventDefault();var code=$("otp").value.trim();
+    if(!/^\d{6,8}$/.test(code)){CBA.say("msgC","bad",t("e_len","Enter the code from the email."));return}
+    var b=$("goC");b.disabled=true;b.textContent=t("cgoing","Checking…");
+    try{var r=await CB.sb().auth.verifyOtp({email:email,token:code,type:"signup"});if(r.error)throw r.error;
+      clearInterval(tick);CBA.say("msgC","good",t("done","Account confirmed! Opening your account…"));setTimeout(function(){location.href="account.html"},700);return
+    }catch(err){CBA.say("msgC","bad",CBA.err(err));$("otp").select()}
+    b.disabled=false;b.textContent=t("cgo","Confirm");timer()});
+  $("resend").onclick=async function(){$("resend").disabled=true;
+    try{var r=await CB.sb().auth.resend({type:"signup",email:email});if(r.error)throw r.error;sentAt=Date.now();timer();CBA.say("msgC","good",t("sent","Code sent. Check your inbox (and Spam)."))}catch(err){CBA.say("msgC","bad",CBA.err(err));timer()}};
+  $("change").onclick=function(){clearInterval(tick);show("form");f.email.focus()};
+  window.onLang=function(){rr();if(!$("vCode").hidden)timer()};
+};
+</script>
+</body>
+</html>
