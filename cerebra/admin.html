@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Admin · Cerebra by TDV</title>
+<meta name="theme-color" content="#06060b">
+<link rel="icon" href="assets/logo-192.png">
+<link rel="preload" href="../fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/cb.css?v=1">
+<style>
+.adm{max-width:1040px;margin:30px auto 40px;padding:0 18px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.stat{padding:16px}.stat b{display:block;font-size:28px;line-height:1.1}.stat span{color:var(--mut);font-size:13px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tabs button{border:1px solid var(--edge);background:rgba(255,255,255,.05);color:var(--mut);border-radius:999px;padding:7px 13px;font:inherit;font-size:13.5px;cursor:pointer}
+.tabs button.on{background:var(--pearl);color:var(--ink);border-color:transparent;font-weight:700}
+.tabs button i{font-style:normal;opacity:.7;margin-inline-start:4px}
+.rq{display:grid;gap:10px;margin-bottom:12px}
+.rq-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.rq-top h3{margin:0;font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:#d8d6de;white-space:nowrap}
+.msgtxt{white-space:pre-wrap;word-break:break-word;color:#e3e1e8;background:rgba(0,0,0,.25);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin:0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acts select{width:auto;padding:8px 12px;font-size:14px}
+.st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08)}
+.st.new{color:var(--gold2)}.st.contacted{color:#9ec3ff}.st.accepted{color:var(--ok)}.st.declined{color:var(--mut)}
+.qr{background:#fff;border-radius:14px;padding:12px;width:220px;height:220px;margin:6px auto}.qr img{width:100%;height:100%}
+.secret{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px;word-break:break-all;text-align:center;color:var(--mut)}
+.mem{width:100%;border-collapse:collapse;font-size:14px}.mem th,.mem td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.07);text-align:start}.mem th{color:var(--mut);font-size:12.5px;font-weight:600}
+</style>
+<script>
+window.T={
+fr:{h1:"Administration Cerebra",loading:"Chargement…",e_login:"Connectez-vous avec votre compte administrateur Cerebra.",login:"Se connecter",e_role:"Ce compte n'est pas administrateur.",back:"Retour à mon compte",
+mfaH:"Connexion en deux étapes",mfaP:"Pour protéger les données des membres, l'administration exige le code à 6 chiffres de votre application d'authentification.",mfaCode:"Code à 6 chiffres",mfaGo:"Valider",
+enH:"Configurer l'application d'authentification",enP:"Scannez ce QR code avec Google Authenticator, Microsoft Authenticator ou une application similaire, puis tapez le code à 6 chiffres affiché.",enSecret:"Ou entrez cette clé à la main :",enGo:"Activer",
+e_code:"Code incorrect. Réessayez avec le code actuel.",s_req:"Demandes",s_new:"Nouvelles",s_mem:"Comptes",s_cre:"Créateurs",
+t_new:"Nouvelles",t_contacted:"En discussion",t_accepted:"Acceptées",t_declined:"Clôturées",t_all:"Toutes",none:"Aucune demande ici.",
+reply:"Répondre par e-mail",save:"Enregistrer",saved:"Statut enregistré.",copy:"Copier l'e-mail",copied:"E-mail copié.",
+st_new:"Reçue",st_contacted:"En discussion",st_accepted:"Acceptée",st_declined:"Clôturée",k_creator:"Créateur",k_student:"Élève",k_other:"Autre",
+membersH:"Comptes",m_name:"Nom",m_kind:"Profil",m_brand:"Marque",m_date:"Créé le",m_role:"Rôle",refresh:"Actualiser",out:"Se déconnecter"},
+ar:{h1:"إدارة Cerebra",loading:"جارٍ التحميل…",e_login:"سجّل الدخول بحساب مدير Cerebra.",login:"تسجيل الدخول",e_role:"هذا الحساب ليس مديراً.",back:"العودة إلى حسابي",
+mfaH:"تسجيل الدخول بخطوتين",mfaP:"لحماية بيانات الأعضاء، تتطلّب الإدارة الرمز المكوّن من 6 أرقام من تطبيق المصادقة.",mfaCode:"الرمز من 6 أرقام",mfaGo:"تأكيد",
+enH:"إعداد تطبيق المصادقة",enP:"امسح رمز QR هذا بـ Google Authenticator أو Microsoft Authenticator أو تطبيق مشابه، ثم اكتب الرمز المكوّن من 6 أرقام.",enSecret:"أو أدخل هذا المفتاح يدوياً:",enGo:"تفعيل",
+e_code:"الرمز خاطئ. أعد المحاولة بالرمز الحالي.",s_req:"الطلبات",s_new:"جديدة",s_mem:"الحسابات",s_cre:"صنّاع الدورات",
+t_new:"جديدة",t_contacted:"قيد النقاش",t_accepted:"مقبولة",t_declined:"مغلقة",t_all:"الكل",none:"لا توجد طلبات هنا.",
+reply:"الرد عبر البريد",save:"حفظ",saved:"تم حفظ الحالة.",copy:"نسخ البريد",copied:"تم نسخ البريد.",
+st_new:"مستلم",st_contacted:"قيد النقاش",st_accepted:"مقبول",st_declined:"مغلق",k_creator:"صانع دورات",k_student:"طالب",k_other:"أخرى",
+membersH:"الحسابات",m_name:"الاسم",m_kind:"الملف",m_brand:"العلامة",m_date:"تاريخ الإنشاء",m_role:"الدور",refresh:"تحديث",out:"تسجيل الخروج"}};
+</script>
+<script src="../vendor/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="assets/cb-config.js?v=2"></script>
+<script src="assets/cb.js?v=1" defer></script>
+<script src="assets/cb-auth.js?v=1" defer></script>
+</head>
+<body>
+<main id="main" class="adm">
+ <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+  <h1 style="font-size:30px;margin:0" data-t="h1">Cerebra admin</h1>
+  <div class="acts" id="topActs" hidden><button class="btn sm" type="button" id="refresh" data-t="refresh">Refresh</button><button class="btn sm" type="button" id="out" data-t="out">Log out</button></div>
+ </div>
+ <div class="notice" id="gate" hidden></div>
+ <p class="mut" id="vLoading" data-t="loading">Loading…</p>
+
+ <div class="card" id="vNo" hidden style="max-width:480px;margin-top:16px"><p id="noMsg" style="margin:0 0 12px"></p><a class="btn pri sm" id="noBtn" href="login.html"></a></div>
+
+ <form class="card form" id="vMfa" hidden style="max-width:460px;margin-top:16px" novalidate autocomplete="off">
+  <h3 data-t="mfaH" style="margin:0">Two-step login</h3><p class="mut" style="margin:0" data-t="mfaP">To protect members' data, admin needs the 6-digit code from your authenticator app.</p>
+  <label class="f"><span data-t="mfaCode">6-digit code</span><input class="i otp" id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
+  <div class="msg" id="msgM" role="alert"></div><button class="btn pri" type="submit" data-t="mfaGo">Confirm</button>
+ </form>
+
+ <form class="card form" id="vEnroll" hidden style="max-width:460px;margin-top:16px" novalidate autocomplete="off">
+  <h3 data-t="enH" style="margin:0">Set up your authenticator app</h3><p class="mut" style="margin:0" data-t="enP">Scan this QR code with Google Authenticator, Microsoft Authenticator or a similar app, then type the 6-digit code it shows.</p>
+  <div class="qr"><img id="qrImg" alt="QR code for the authenticator app"></div>
+  <p class="mut" style="margin:0;font-size:13px;text-align:center" data-t="enSecret">Or enter this key by hand:</p><div class="secret" id="enKey"></div>
+  <label class="f"><span data-t="mfaCode">6-digit code</span><input class="i otp" id="enCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
+  <div class="msg" id="msgE" role="alert"></div><button class="btn pri" type="submit" data-t="enGo">Turn on</button>
+ </form>
+
+ <div id="vAdmin" hidden>
+  <div class="stats"><div class="card stat"><b id="nReq">0</b><span data-t="s_req">Requests</span></div><div class="card stat"><b id="nNew">0</b><span data-t="s_new">New</span></div>
+   <div class="card stat"><b id="nMem">0</b><span data-t="s_mem">Accounts</span></div><div class="card stat"><b id="nCre">0</b><span data-t="s_cre">Creators</span></div></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="list"></div>
+  <div class="card" style="margin-top:18px"><h3 data-t="membersH">Accounts</h3><div class="tbl"><table class="mem"><thead><tr><th data-t="m_name">Name</th><th data-t="m_kind">Profile</th><th data-t="m_brand">Brand</th><th data-t="m_role">Role</th><th data-t="m_date">Created</th></tr></thead><tbody id="mem"></tbody></table></div></div>
+ </div>
+</main>
+<script>
+window.onReady=async function(){
+  var $=function(id){return document.getElementById(id)},t=function(k,en){return CB.t(k,en)},esc=CB.esc,V=["vLoading","vNo","vMfa","vEnroll","vAdmin"];
+  function show(v){V.forEach(function(id){$(id).hidden=id!==v});$("topActs").hidden=v!=="vAdmin"}
+  if(!CBA.gate("gate")){$("vLoading").hidden=true;return}
+  var sb=CB.sb(),reqs=[],profs=[],tab="new",enrollId=null,STN={new:"Received",contacted:"In discussion",accepted:"Accepted",declined:"Closed"},KN={creator:"Creator",student:"Student",other:"Other"};
+  function no(msgKey,en,btnKey,btnEn,href){$("noMsg").textContent=t(msgKey,en);$("noBtn").textContent=t(btnKey,btnEn);$("noBtn").href=href;show("vNo")}
+  async function start(){
+    var s=await sb.auth.getSession(),u=s.data&&s.data.session&&s.data.session.user;
+    if(!u){no("e_login","Log in with your Cerebra admin account.","login","Log in","login.html");return}
+    var p=await sb.from("cb_profiles").select("role").eq("id",u.id).maybeSingle();
+    if(!p.data||p.data.role!=="admin"){no("e_role","This account isn't an admin.","back","Back to my account","account.html");return}
+    var lv=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(lv.data&&lv.data.currentLevel==="aal2"){return load()}
+    var f=await sb.auth.mfa.listFactors(),totp=((f.data&&f.data.all)||[]).filter(function(x){return x.factor_type==="totp"});
+    var verified=totp.find(function(x){return x.status==="verified"});
+    if(verified){show("vMfa");$("vMfa")._fid=verified.id;$("mfaCode").focus();return}
+    /* first time: remove half-finished set-ups, then show a new QR code */
+    for(var i=0;i<totp.length;i++){try{await sb.auth.mfa.unenroll({factorId:totp[i].id})}catch(_){}}
+    var en=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"Cerebra admin "+new Date().toISOString().slice(0,10)});
+    if(en.error){no("e_role",CBA.err(en.error),"back","Back to my account","account.html");return}
+    enrollId=en.data.id;$("qrImg").src=en.data.totp.qr_code;$("enKey").textContent=en.data.totp.secret;show("vEnroll");$("enCode").focus()}
+  async function verify(fid,code,msgId){
+    if(!/^\d{6}$/.test(code)){CBA.say(msgId,"bad",t("e_code","Wrong code. Try again with the current code."));return}
+    var r=await sb.auth.mfa.challengeAndVerify({factorId:fid,code:code});
+    if(r.error){CBA.say(msgId,"bad",t("e_code","Wrong code. Try again with the current code."));return}
+    load()}
+  $("vMfa").addEventListener("submit",function(e){e.preventDefault();verify($("vMfa")._fid,$("mfaCode").value.trim(),"msgM")});
+  $("vEnroll").addEventListener("submit",function(e){e.preventDefault();verify(enrollId,$("enCode").value.trim(),"msgE")});
+  [$("mfaCode"),$("enCode")].forEach(function(i){i.oninput=function(){i.value=i.value.replace(/\D/g,"").slice(0,6);if(i.value.length===6)i.form.requestSubmit()}});
+
+  async function load(){
+    show("vAdmin");
+    var a=await sb.from("cb_requests").select("id,created_at,name,email,kind,plan,audience,platform,message,lang,status,user_id").order("created_at",{ascending:false}).limit(500);
+    var b=await sb.from("cb_profiles").select("id,full_name,company,kind,role,created_at").order("created_at",{ascending:false}).limit(500);
+    reqs=(a.data)||[];profs=(b.data)||[];
+    $("nReq").textContent=reqs.length;$("nNew").textContent=reqs.filter(function(r){return r.status==="new"}).length;
+    $("nMem").textContent=profs.length;$("nCre").textContent=profs.filter(function(p){return p.kind==="creator"}).length;
+    render()}
+  var DATE=function(d){return new Date(d).toLocaleString(CB.lang==="ar"?"ar-DZ":CB.lang==="fr"?"fr-FR":"en-GB",{dateStyle:"medium",timeStyle:"short"})};
+  function mailto(r){var g={fr:["Accès anticipé Cerebra by TDV","Bonjour "],ar:["الوصول المبكر إلى Cerebra by TDV","مرحباً "]}[r.lang]||["Cerebra by TDV early access","Hello "];
+    return "mailto:"+encodeURIComponent(r.email)+"?subject="+encodeURIComponent(g[0])+"&body="+encodeURIComponent(g[1]+r.name.split(" ")[0]+",\n\n")}
+  function render(){
+    var TABS=[["new","New"],["contacted","In discussion"],["accepted","Accepted"],["declined","Closed"],["all","All"]];
+    $("tabs").innerHTML=TABS.map(function(x){var n=x[0]==="all"?reqs.length:reqs.filter(function(r){return r.status===x[0]}).length;
+      return '<button type="button" role="tab" data-tab="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'" aria-selected="'+(tab===x[0])+'">'+esc(t("t_"+x[0],x[1]))+"<i>"+n+"</i></button>"}).join("");
+    $("tabs").querySelectorAll("button").forEach(function(b){b.onclick=function(){tab=b.dataset.tab;render()}});
+    var rows=reqs.filter(function(r){return tab==="all"||r.status===tab});
+    $("list").innerHTML=rows.length?rows.map(function(r){
+      var st=["new","contacted","accepted","declined"].map(function(s){return '<option value="'+s+'"'+(s===r.status?" selected":"")+">"+esc(t("st_"+s,{new:"Received",contacted:"In discussion",accepted:"Accepted",declined:"Closed"}[s]))+"</option>"}).join("");
+      return '<div class="card rq"><div class="rq-top"><div><h3 dir="auto">'+esc(r.name)+'</h3><a href="'+esc(mailto(r))+'" dir="ltr">'+esc(r.email)+'</a></div><span class="st '+esc(r.status)+'">'+esc(t("st_"+r.status,STN[r.status]||r.status))+"</span></div>"+
+        '<div class="meta"><span class="chip">'+esc(DATE(r.created_at))+'</span><span class="chip">'+esc(t("k_"+r.kind,KN[r.kind]||r.kind))+"</span>"+(r.plan?'<span class="chip">'+esc(r.plan)+"</span>":"")+(r.audience?'<span class="chip">👥 '+esc(r.audience)+"</span>":"")+(r.platform?'<span class="chip" dir="auto">'+esc(r.platform)+"</span>":"")+'<span class="chip">'+esc((r.lang||"").toUpperCase())+"</span>"+(r.user_id?'<span class="chip">✓ account</span>':"")+"</div>"+
+        '<p class="msgtxt" dir="auto">'+esc(r.message)+"</p>"+
+        '<div class="acts"><a class="btn gold sm" href="'+esc(mailto(r))+'">'+esc(t("reply","Reply by email"))+'</a><button class="btn sm" type="button" data-copy="'+esc(r.email)+'">'+esc(t("copy","Copy email"))+'</button>'+
+        '<select class="i" data-id="'+r.id+'" aria-label="Status">'+st+'</select><button class="btn sm" type="button" data-save="'+r.id+'">'+esc(t("save","Save"))+"</button></div></div>"}).join(""):'<p class="mut">'+esc(t("none","No requests here."))+"</p>";
+    $("list").querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.dataset.copy).then(function(){CB.toast(t("copied","Email copied."))})}});
+    $("list").querySelectorAll("[data-save]").forEach(function(b){b.onclick=async function(){var id=+b.dataset.save,val=$("list").querySelector('select[data-id="'+id+'"]').value;b.disabled=true;
+      var r=await sb.from("cb_requests").update({status:val}).eq("id",id);b.disabled=false;
+      if(r.error){CB.toast(CBA.err(r.error));return}var x=reqs.find(function(q){return q.id===id});if(x)x.status=val;CB.toast(t("saved","Status saved."));
+      $("nNew").textContent=reqs.filter(function(q){return q.status==="new"}).length;render()}});
+    $("mem").innerHTML=profs.map(function(p){return '<tr><td dir="auto">'+esc(p.full_name||"—")+"</td><td>"+esc(t("k_"+p.kind,KN[p.kind]||p.kind))+'</td><td dir="auto">'+esc(p.company||"—")+"</td><td>"+esc(p.role)+"</td><td>"+esc(DATE(p.created_at))+"</td></tr>"}).join("")}
+  $("refresh").onclick=load;
+  $("out").onclick=async function(){await sb.auth.signOut();location.replace("index.html")};
+  window.onLang=function(){if(!$("vAdmin").hidden)render()};
+  start();
+};
+</script>
+</body>
+</html>

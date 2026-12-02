@@ -16,13 +16,13 @@
 .danger{border-color:rgba(239,106,90,.35)}</style>
 <script>
 window.T={
-fr:{h1:"Mon compte",hi:"Bonjour",checking:"Chargement…",p_h:"Mon profil",fn:"Nom complet",fc:"Marque ou école",fk:"Vous êtes",k1:"Créateur de formations",k2:"Élève / autre",save:"Enregistrer",saved:"Profil enregistré.",fe:"E-mail",since:"Membre depuis",
+fr:{adm:"Administration",h1:"Mon compte",hi:"Bonjour",checking:"Chargement…",p_h:"Mon profil",fn:"Nom complet",fc:"Marque ou école",fk:"Vous êtes",k1:"Créateur de formations",k2:"Élève / autre",save:"Enregistrer",saved:"Profil enregistré.",fe:"E-mail",since:"Membre depuis",
 r_h:"Mes demandes d'accès",r_none:"Aucune demande pour l'instant.",r_new:"Nouvelle demande",s_new:"Reçue",s_contacted:"En discussion",s_accepted:"Acceptée",s_declined:"Clôturée",
 a_h:"Les applications Cerebra",a_p:"Aujourd'hui, les applications Cerebra ouvrent les formations TRADEVERSITY. Pour les créateurs en accès anticipé, nous configurons votre formation avec vous.",a_w:"Windows",a_a:"Android",
 s_h:"Sécurité",pw:"Changer mon mot de passe",out:"Se déconnecter",outall:"Se déconnecter de tous les appareils",
 d_h:"Supprimer mon compte",d_p:"Supprime définitivement votre compte Cerebra, votre profil et vos demandes. Cette action est irréversible.",d_l:"Tapez SUPPRIMER pour confirmer",d_go:"Supprimer définitivement",d_word:"SUPPRIMER",d_done:"Compte supprimé.",
 e_login:"Connectez-vous pour voir votre compte."},
-ar:{h1:"حسابي",hi:"مرحباً",checking:"جارٍ التحميل…",p_h:"ملفي",fn:"الاسم الكامل",fc:"العلامة أو المدرسة",fk:"أنت",k1:"صانع دورات",k2:"طالب / أخرى",save:"حفظ",saved:"تم حفظ الملف.",fe:"البريد الإلكتروني",since:"عضو منذ",
+ar:{adm:"الإدارة",h1:"حسابي",hi:"مرحباً",checking:"جارٍ التحميل…",p_h:"ملفي",fn:"الاسم الكامل",fc:"العلامة أو المدرسة",fk:"أنت",k1:"صانع دورات",k2:"طالب / أخرى",save:"حفظ",saved:"تم حفظ الملف.",fe:"البريد الإلكتروني",since:"عضو منذ",
 r_h:"طلبات الوصول",r_none:"لا توجد طلبات حالياً.",r_new:"طلب جديد",s_new:"مستلم",s_contacted:"قيد النقاش",s_accepted:"مقبول",s_declined:"مغلق",
 a_h:"تطبيقات Cerebra",a_p:"حالياً تفتح تطبيقات Cerebra دورات TRADEVERSITY. لصنّاع الدورات في الوصول المبكر، نجهّز دورتك معك.",a_w:"ويندوز",a_a:"أندرويد",
 s_h:"الأمان",pw:"تغيير كلمة المرور",out:"تسجيل الخروج",outall:"تسجيل الخروج من كل الأجهزة",
@@ -51,7 +51,7 @@ e_login:"سجّل الدخول لرؤية حسابك."}};
    <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 data-t="r_h" style="margin:0">My access requests</h3><a class="btn gold sm" href="contact.html" data-t="r_new">New request</a></div><div id="reqs" style="margin-top:8px"></div></div>
    <div class="card"><h3 data-t="a_h">The Cerebra apps</h3><p class="mut" data-t="a_p">Today the Cerebra apps open TRADEVERSITY courses. For creators in early access, we set up your course with you.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="https://jointradeversity.com/download/Cerebra-by-TDV-Setup.exe" data-t="a_w">Windows</a><a class="btn sm" href="https://jointradeversity.com/download/Cerebra-by-TDV.apk" data-t="a_a">Android</a></div></div>
-   <div class="card"><h3 data-t="s_h">Security</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="reset-password.html" id="pwBtn" data-t="pw">Change my password</a><button class="btn sm" type="button" id="out" data-t="out">Log out</button><button class="btn sm" type="button" id="outAll" data-t="outall">Log out of all devices</button></div></div>
+   <div class="card"><h3 data-t="s_h">Security</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn gold sm" href="admin.html" id="admBtn" hidden data-t="adm">Admin</a><a class="btn sm" href="reset-password.html" id="pwBtn" data-t="pw">Change my password</a><button class="btn sm" type="button" id="out" data-t="out">Log out</button><button class="btn sm" type="button" id="outAll" data-t="outall">Log out of all devices</button></div></div>
    <form class="card form danger" id="fd" novalidate><h3 data-t="d_h">Delete my account</h3><p class="mut" style="margin:0" data-t="d_p">Permanently deletes your Cerebra account, your profile and your requests. This can't be undone.</p>
     <label class="f"><span data-t="d_l">Type DELETE to confirm</span><input class="i" id="dw" autocomplete="off" maxlength="20"></label><div class="msg" id="msgD" role="alert"></div>
     <button class="btn sm" type="submit" style="justify-self:start;border-color:rgba(239,106,90,.5);color:#ffb4aa" data-t="d_go">Delete permanently</button></form>
@@ -66,9 +66,9 @@ window.onReady=async function(){
   if(!u){location.replace("login.html");return}
   $("loading").hidden=true;$("acc").hidden=false;$("email").textContent=u.email;$("since").textContent=new Date(u.created_at).toLocaleDateString(CB.lang==="ar"?"ar-DZ":CB.lang==="fr"?"fr-FR":"en-GB");
   try{sessionStorage.setItem("cb_reset_email",u.email)}catch(e){}
-  var fp=$("fp"),p=await sb.from("cb_profiles").select("full_name,company,kind").eq("id",u.id).maybeSingle(),pr=(p&&p.data)||{};
+  var fp=$("fp"),p=await sb.from("cb_profiles").select("full_name,company,kind,role").eq("id",u.id).maybeSingle(),pr=(p&&p.data)||{};
   fp.full_name.value=pr.full_name||(u.user_metadata&&u.user_metadata.full_name)||"";fp.company.value=pr.company||"";(fp.querySelector('[name=kind][value="'+(pr.kind==="creator"?"creator":"student")+'"]')||{}).checked=true;
-  $("hiName").textContent=fp.full_name.value||u.email;
+  $("hiName").textContent=fp.full_name.value||u.email;if(pr.role==="admin")$("admBtn").hidden=false;
   fp.addEventListener("submit",async function(e){e.preventDefault();
     var r=await sb.from("cb_profiles").update({full_name:fp.full_name.value.trim().slice(0,80),company:fp.company.value.trim().slice(0,120),kind:fp.kind.value}).eq("id",u.id);
     if(r.error)CBA.say("msgP","bad",CBA.err(r.error));else{CBA.say("msgP","good",t("saved","Profile saved."));$("hiName").textContent=fp.full_name.value||u.email}});
