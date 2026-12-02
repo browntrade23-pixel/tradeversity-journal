@@ -5,7 +5,7 @@
    answers lessons / videos only to requests signed by that key. Same login on another phone, PC or browser = no key = locked.
    Device change: code on Telegram -> the new device waits 24 h (the old one keeps working and can cancel). 1 per 90 days, 2 per year.
    Page protection: no right-click, copy, drag, select, save, print or view-source shortcuts; the page hides when another app
-   takes the focus; moving watermark with the member's name and email. Videos: VdoCipher DRM (no download, capture blocked). */
+   takes the focus; moving watermark with the member's name and email. Videos: DRM-encrypted secure video host (no download, capture blocked). */
 const CDev={_db:null,_mem:null,
   ok(){return !!(window.crypto&&crypto.subtle&&window.indexedDB)},
   other(){return S._demo&&new URLSearchParams(location.search).get("cvother")==="1"},   /* demo only: act as a second device */
@@ -316,7 +316,7 @@ async function cvPlay(el,l,st,sub){if(!l)return;
 
 async function courseLessonsBox(){let L=[];try{L=(await CourseAPI.lessonsAdmin.list()).sort((a,b)=>a.position-b.position)}catch(e){toast(I18N.t("Couldn't load")+": "+(e.message||e));return}
   openModal(`<h3 style="margin-top:0">🎬 <span>Course lessons</span></h3>
-    <p class="mut" style="font-size:12px;margin-top:0"><span>Upload each video to VdoCipher, then paste its video ID here. Only published lessons are shown to members.</span></p>
+    <p class="mut" style="font-size:12px;margin-top:0"><span>Upload each video to your secure video host, then paste its video ID here. Only published lessons are shown to members.</span></p>
     <div class="acc-list" style="max-height:48vh">${L.length?L.map(l=>`<div class="acc-row"><div class="acc-who"><b data-notr>${l.position}. ${esc(l.title)}</b><small class="mut" data-notr>${esc(l.module||"")}${l.minutes?" · "+l.minutes+" min":""}</small><small>${l.published?`<span class="cv-tag ok">✅ <span>Published</span></span>`:`<span class="cv-tag">📝 <span>Draft</span></span>`} ${l.video_id?`<span class="cv-tag ok">🎬 <span>Video linked</span></span>`:`<span class="cv-tag warn">⚠️ <span>No video yet</span></span>`} <span class="cv-tag">🗓 ${l.unlock_days?`<span>Day</span> <span data-notr>${l.unlock_days}</span>`:`<span>Right away</span>`}</span>${l.assignment?` <span class="cv-tag">📝 <span>Assignment</span></span>`:""}</small></div>
       <div class="acc-acts"><button type="button" class="btn sm" data-le="${l.id}">✏️ <span>Edit</span></button><button type="button" class="btn sm danger" data-ld="${l.id}">🗑</button></div></div>`).join(""):`<div class="empty">No lessons yet.</div>`}</div>
     <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn pri" id="leAdd">＋ <span>Add a lesson</span></button><button class="btn" id="leX">Close</button></div>`);
@@ -328,13 +328,13 @@ function courseLessonEdit(l){
     <div class="grid2" style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px"><label class="f"><span>Order</span><input class="i" id="leP" type="number" min="0" value="${l.position||0}"></label><label class="f"><span>Module</span><input class="i" id="leM" value="${esc(l.module||"")}" placeholder="Module 1 · Foundations"></label></div>
     <label class="f"><span>Title</span><input class="i" id="leT" value="${esc(l.title||"")}" maxlength="140"></label>
     <label class="f"><span>Short description</span><input class="i" id="leS" value="${esc(l.summary||"")}" maxlength="240"></label>
-    <div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px"><label class="f"><span>Minutes</span><input class="i" id="leMin" type="number" min="0" value="${l.minutes||""}"></label><label class="f"><span>VdoCipher video ID</span><input class="i mono" id="leV" value="${esc(l.video_id||"")}" placeholder="e.g. 1234567890abcdef1234567890abcdef"></label></div>
+    <div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px"><label class="f"><span>Minutes</span><input class="i" id="leMin" type="number" min="0" value="${l.minutes||""}"></label><label class="f"><span>Video ID</span><input class="i mono" id="leV" value="${esc(l.video_id||"")}" placeholder="e.g. 1234567890abcdef1234567890abcdef"></label></div>
     <div style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:end"><label class="f"><span>Opens after (days)</span><input class="i" id="leU" type="number" min="0" max="365" value="${l.unlock_days||0}"></label><p class="mut" style="font-size:12px;margin:0 0 10px"><span>Counted from the day the member got access. 0 = right away, 7 = week 2, 14 = week 3.</span></p></div>
     <label class="f"><span>Assignment (optional)</span><textarea class="i" id="leA" rows="3" maxlength="1500" placeholder="e.g. Mark the structure on NQ for 5 days and journal every trade.">${esc(l.assignment||"")}</textarea></label>
     <label class="cv-ok"><input type="checkbox" id="lePub" ${l.published?"checked":""}><span>Published (members can see it)</span></label>
     <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="leC">Cancel</button><button class="btn pri" id="leOk">💾 <span>Save</span></button></div>`);
   $("#leC").onclick=courseLessonsBox;
   $("#leOk").onclick=async()=>{const t=$("#leT").value.trim();if(!t){toast(I18N.t("Add a title"));return}
-    const v=$("#leV").value.trim();if(v&&!/^[A-Za-z0-9_-]{8,64}$/.test(v)){toast(I18N.t("This VdoCipher video ID doesn't look right"));return}
+    const v=$("#leV").value.trim();if(v&&!/^[A-Za-z0-9_-]{8,64}$/.test(v)){toast(I18N.t("This video ID doesn't look right"));return}
     try{await CourseAPI.lessonsAdmin.save({...l,position:parseInt($("#leP").value)||0,module:$("#leM").value.trim(),title:t,summary:$("#leS").value.trim(),minutes:parseInt($("#leMin").value)||null,video_id:v,published:$("#lePub").checked,unlock_days:Math.max(0,parseInt($("#leU").value)||0),assignment:$("#leA").value.trim()});toast(I18N.t("Saved"));courseLessonsBox()}
     catch(e){toast(I18N.t("Couldn't save")+": "+(e.message||e))}}}
