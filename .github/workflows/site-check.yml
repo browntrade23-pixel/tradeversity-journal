@@ -1,0 +1,70 @@
+# Safety check after every change to the website (free, no extra account).
+# Runs right after GitHub Pages publishes a push (from Brown or Zino). It checks the pushed files
+# (update-banner version, script errors, broken links/files, data files, leaked keys) and the live site
+# (25 pages + feeds answer, main pages open on PC + phone without script errors).
+# Problem found: ONE issue "[Site check] ..." that mentions the owner and whoever pushed, so GitHub
+# emails both. The next good check comments "all good" and closes it. Nothing on the site is changed.
+name: Site check after each change
+on:
+  workflow_run:
+    workflows: ["pages-build-deployment", "pages build and deployment"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: site-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check the pushed files and the live site
+        env:
+          DEPLOY: ${{ github.event.workflow_run.conclusion || 'success' }}
+        run: python3 .github/scripts/site_check.py .
+      - name: Install a browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.65.2
+          npx playwright install --with-deps chromium
+      - name: Open the main pages like a visitor (PC + phone)
+        run: node .github/scripts/page_errors.mjs
+      - name: Open or close the alert issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.event.workflow_run.actor.login || github.actor }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          MSG: ${{ github.event.workflow_run.head_commit.message || 'manual run' }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --state open --search "[Site check] in:title" --json number --jq '.[0].number')
+          now=$(date -u +"%Y-%m-%d %H:%M UTC")
+          who="@$OWNER"; if [ -n "$ACTOR" ] && [ "$ACTOR" != "$OWNER" ] && [ "$ACTOR" != "github-actions[bot]" ]; then who="$who @$ACTOR"; fi
+          first=$(printf '%s' "$MSG" | head -n 1 | cut -c1-120)
+          if [ -s problems.md ]; then
+            {
+              printf '%s The latest change has a problem on jointradeversity.com (checked %s).\n\n' "$who" "$now"
+              printf 'Change: `%s` by %s: %s\n\n' "${SHA:0:7}" "$ACTOR" "$first"
+              cat problems.md
+              printf '\nFix it, or undo the change (GitHub > the commit > Revert). Full report: %s\n\nThis issue closes by itself when the next check passes.\n' "$RUN"
+            } > body.md
+            if [ -z "$open" ]; then gh issue create --title "[Site check] Problem after the latest change" --body-file body.md
+            else gh issue comment "$open" --body-file body.md; fi
+            cat body.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "All good after change ${SHA:0:7} ($now)." >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body "All good again after change ${SHA:0:7} ($now)."
+              gh issue close "$open"
+            fi
+          fi

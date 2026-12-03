@@ -2,3 +2,6 @@
 # server code lives in the private folder ../tradeversity-server (never publish it here)
 *.sql
 supabase/
+
+# site check output (CI only)
+problems.md
