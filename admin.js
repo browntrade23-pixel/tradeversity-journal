@@ -101,7 +101,10 @@ async function vAdmin(el){
     el.innerHTML=`<div class="card empty" style="display:grid;gap:12px;justify-items:center"><div>${esc(net?I18N.t("Couldn't reach the server. Check your internet connection, then try again."):I18N.t("Couldn't load the admin data.")+" "+String(e.message||e))}</div><button class="btn pri" type="button" id="admRetry">${esc(I18N.t("Try again"))}</button></div>`;
     el.querySelector("#admRetry").onclick=()=>vAdmin(el);
     if(net)addEventListener("online",()=>{if(el.isConnected&&el.querySelector("#admRetry"))vAdmin(el)},{once:true});
+    /* keeps trying by itself in the background (every 15 s, 4 times, only while the page is on screen) */
+    if(net&&(S._admAuto=(S._admAuto||0)+1)<=4)setTimeout(()=>{if(el.isConnected&&el.querySelector("#admRetry")&&!document.hidden)vAdmin(el)},15000);
     return}
+  S._admAuto=0;
   let clicks=null;try{clicks=API.affClicks?await API.affClicks():null}catch(e){clicks=null}
   S._rqReady=profs.filter(p=>p.role!=="admin"&&p.status==="pending"&&p.tgOk&&p.emailOk!==false).map(p=>({id:p.id,name:p.name}));setTimeout(ntfRefresh,0);
   const stOf=p=>p.status||"approved";
