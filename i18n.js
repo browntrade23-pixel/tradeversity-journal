@@ -955,6 +955,8 @@ const T={
 "Copy code":["Copier le code","نسخ الكود"],
 "Get 60% off":["Obtenir -60%","احصل على خصم 60%"],
 "Get the discount":["Obtenir la réduction","احصل على الخصم"],
+"Loading screenshots…":["Chargement des captures…","جارٍ تحميل لقطات الشاشة…"],
+"Couldn't load the screenshots. Check your internet connection, then try again.":["Impossible de charger les captures. Vérifiez votre connexion internet, puis réessayez.","تعذّر تحميل لقطات الشاشة. تحقّق من اتصالك بالإنترنت ثم أعد المحاولة."],
 "Open Earn2Trade":["Ouvrir Earn2Trade","افتح Earn2Trade"],
 "Prop firm evaluations, with Brown Algo's code":["Évaluations de prop firm, avec le code de Brown Algo","تقييمات شركات التمويل، بكود Brown Algo"],
 "up to":["jusqu'à","حتى"],

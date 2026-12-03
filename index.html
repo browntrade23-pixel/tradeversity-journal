@@ -239,6 +239,9 @@ textarea.i{min-height:80px;resize:vertical}
 .saved-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;border-radius:12px;border:1px solid rgba(34,197,94,.35);background:rgba(34,197,94,.08);font-size:13px}
 .eod-done{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);font-size:13px}
 @media(max-width:560px){.tcard:has(.tc-edit){grid-template-columns:72px 1fr}.tc-edit{position:absolute;top:8px;right:8px;width:30px;height:30px}}
+.thumb.loading{background-image:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.07) 50%,transparent 80%);background-size:200% 100%;animation:thumbWait 1.2s linear infinite}
+@keyframes thumbWait{from{background-position:120% 0}to{background-position:-80% 0}}@media(prefers-reduced-motion:reduce){.thumb.loading{animation:none}}
+.shots-wait{font-size:13px;margin:6px 0}
 @media(max-width:560px){.tcard{grid-template-columns:72px 1fr}.thumb{width:72px;height:52px}.tpnl{grid-column:2;text-align:left;font-size:14px}}
 /* trade page */
 .page{max-width:860px;margin:0 auto}
@@ -2292,7 +2295,7 @@ html:not([data-theme=light]) input[type=checkbox],html:not([data-theme=light]) i
  addEventListener("unhandledrejection",function(e){var r=e&&e.reason;if(r&&r.stack&&outside(r.stack))return;push("Unhandled: "+(r&&(r.message||r)),r&&r.stack&&(String(r.stack).match(/https?:[^\s)]+?\.js/)||[])[0],0)});
  window.__errSend=send})();</script>
 <script src="e2t-promo.js"></script><!-- Earn2Trade current offer, updated twice a day by a GitHub robot -->
-<script src="i18n.js?v=2026-12-03f"></script>
+<script src="i18n.js?v=2026-12-03g"></script>
 <!-- the firm list stays here (trade costs use it); news explanations, the indicator video, the tour video, the Cerebra intro and
      the prop firm prices / codes / translations load only when a page needs them (see need() in the app script) -->
 <script src="propfirms.js"></script>
@@ -2482,8 +2485,14 @@ const Cloud={
   async resendCode(email){const{error}=await this.sb.auth.resend({type:"signup",email,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error},
   async signOut(){this._out=true;try{await this.sb.auth.signOut()}finally{setTimeout(()=>{this._out=false},1500)}},
   fromRow(r){return {...(r.data||{}),id:r.id,user_id:r.user_id,shots:r.shots||[]}},
-  toRow(t){const{shots,...rest}=t;return {id:t.id,user_id:t.user_id,trade_date:t.date,symbol:t.symbol,account:t.account||null,pnl:tradeNet(t),data:rest,shots:shots||[]}},
-  async listTrades(uid_){const{data,error}=await this.sb.from("trades").select("*").eq("user_id",uid_).order("trade_date",{ascending:false}).limit(5000);if(error)throw error;return data.map(r=>this.fromRow(r))},
+  /* _shotsPending = this trade's screenshots are still downloading: the row is saved WITHOUT the shots column, so the screenshots
+     already in the database stay untouched (never replaced by an empty list) */
+  toRow(t){const{shots,_shotsPending,...rest}=t;const row={id:t.id,user_id:t.user_id,trade_date:t.date,symbol:t.symbol,account:t.account||null,pnl:tradeNet(t),data:rest,shots:shots||[]};if(_shotsPending)delete row.shots;return row},
+  /* fast: the journal opens with everything except the screenshots (they are 95% of the bytes); loadShots() brings them right after */
+  async listTrades(uid_){const{data,error}=await this.sb.from("trades").select("id,user_id,trade_date,symbol,account,pnl,data").eq("user_id",uid_).order("trade_date",{ascending:false}).limit(5000);if(error)throw error;
+    return data.map(r=>({...(r.data||{}),id:r.id,user_id:r.user_id,shots:[],_shotsPending:true}))},
+  async listShots(uid_){const{data,error}=await this.sb.from("trades").select("id,shots").eq("user_id",uid_).neq("shots","[]").limit(5000);if(error)throw error;
+    const m={};(data||[]).forEach(r=>{m[r.id]=Array.isArray(r.shots)?r.shots:[]});return m},
   async saveTrade(t){const{error}=await this.sb.from("trades").upsert(this.toRow(t));if(error)throw error},
   async saveTrades(ts){for(let i=0;i<ts.length;i+=200){const{error}=await this.sb.from("trades").insert(ts.slice(i,i+200).map(t=>this.toRow(t)));if(error)throw error}},
   async deleteTrade(t){const{error}=await this.sb.from("trades").delete().eq("id",t.id);if(error)throw error},
@@ -2675,7 +2684,7 @@ function bindPfData(el){const q=s=>$(s,el),u=S.me;if(!q("#pfExport"))return;
   const tpBtn=q("#pfTp"),tpDraw=()=>{tpBtn.innerHTML=tpOk()?`📈 <span>${esc(I18N.t("TradingView content: allowed · turn off"))}</span>`:`📈 <span>${esc(I18N.t("TradingView content: off"))}</span>`;tpBtn.disabled=!tpOk()};tpDraw();
   tpBtn.onclick=()=>{try{localStorage.removeItem(TP_KEY)}catch(e){}tpDraw();toast(I18N.t("TradingView content turned off on this device."))};
   if(!S._demo)legalMeta().then(md=>{const l=q("#pfLegal");if(l&&md&&md.terms_accepted_at)l.textContent=`${md.terms_version||""} · ${new Date(md.terms_accepted_at).toLocaleDateString(I18N.locale())}`});
-  q("#pfExport").onclick=()=>{const keep={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^tv/.test(k))keep[k]=localStorage.getItem(k)}}catch(e){}
+  q("#pfExport").onclick=async()=>{if(!(await needShots()))return;const keep={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^tv/.test(k))keep[k]=localStorage.getItem(k)}}catch(e){}
     const acct={};["id","email","name","telegram","role","status","created_at","username","first","last","birth","country","city","zip","phone","avatar"].forEach(k=>{if(u[k]!=null)acct[k]=u[k]});
     const out={exported_at:new Date().toISOString(),service:"TRADEVERSITY · jointradeversity.com",account:acct,trades:S.subject&&S.subject.id===u.id?S.trades:[],plans:S.subject&&S.subject.id===u.id?S.plans:[],settings_on_this_device:keep};
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:"application/json"}));a.download=`tradeversity-my-data-${todayStr()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast(I18N.t("Your data file is downloading."))};
@@ -2686,8 +2695,23 @@ function bindPfData(el){const q=s=>$(s,el),u=S.me;if(!q("#pfExport"))return;
 async function loadSubject(u,readonly){
   S.subject=u;S.readonly=readonly;S.acct="all";S.page=null;S._planDate=null;
   try{[S.trades,S.plans]=await withRetry(()=>Promise.all([API.listTrades(u.id),API.listPlans(u.id)]),n=>{if(n===2)toast(I18N.t("Reconnecting…"))})}catch(e){toast((isNetErr(e)?I18N.t("Couldn't reach the server. Check your internet connection, then try again."):"Couldn't load data: "+(e.message||e)));S.trades=[];S.plans=[]}
-  loadNews();loadAnn();
+  loadShots(u.id);loadNews();loadAnn();
 }
+/* 📷 screenshots arrive right after the journal opens. Anything that needs them complete (edit a trade, delete into the
+   undo bin, download my data) waits for shotsReady() first; a save before they arrive never touches them (see toRow). */
+let _shotsSeq=0;
+function loadShots(uid){if(!API.listShots||!(S.trades||[]).some(t=>t._shotsPending))return (S._shotsP=Promise.resolve());const seq=++_shotsSeq;S._shotsErr=null;
+  const p=withRetry(()=>API.listShots(uid)).then(m=>{let n=0;(S.trades||[]).forEach(t=>{if(t._shotsPending&&t.user_id===uid){t.shots=m[t.id]||[];delete t._shotsPending;if(t.shots.length)n++}});
+      if(seq===_shotsSeq&&n)shotsRedraw()},e=>{if(seq===_shotsSeq)S._shotsErr=e;throw e});
+  p.catch(()=>{});return (S._shotsP=p)}
+function shotsReady(){if(!(S.trades||[]).some(t=>t._shotsPending))return Promise.resolve();if(S._shotsErr||!S._shotsP)return loadShots(S.subject.id);return S._shotsP}
+/* waits for the screenshots, telling the member if it takes a moment; false = they couldn't be loaded (then nothing is done) */
+async function needShots(){if(!(S.trades||[]).some(t=>t._shotsPending))return true;const tm=setTimeout(()=>toast(I18N.t("Loading screenshots…")),400);
+  try{await shotsReady();return true}catch(e){toast(I18N.t("Couldn't load the screenshots. Check your internet connection, then try again."));return false}finally{clearTimeout(tm)}}
+/* redraw the journal when they arrive, but never while the member is typing or has a window open */
+function shotsRedraw(tries){if(S.view!=="journal")return;const m=$("#modal"),a=document.activeElement;
+  if((m&&!m.classList.contains("hidden"))||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){if((tries||0)<40)setTimeout(()=>shotsRedraw((tries||0)+1),1500);return}
+  if(document.querySelector(".thumb.loading")||document.querySelector(".shots-wait"))try{render()}catch(e){}}
 /* 📣 announcements from Brown Algo (last 30 days), shown in the bell */
 S.ann=[];async function loadAnn(){try{if(!API||!API.announcements)return;S.ann=await API.announcements();setTimeout(ntfRefresh,0)}catch(e){S.ann=[]}}
 
@@ -3666,7 +3690,7 @@ function bindEod(){const box=$("#eodBox");if(!box)return;
     const np={...(old||{user_id:S.subject.id,date:d,maxLoss:"",target:"",maxTrades:"",riskPerTrade:"",bias:{},rules:{}}),followed:$("#eodF").value,review:$("#eodR").value,date:d,user_id:S.subject.id};
     sv.disabled=true;try{await API.savePlan(np);const i=S.plans.findIndex(x=>x.date===d);if(i>=0)S.plans[i]=np;else S.plans.push(np);S._eodEdit=null;toast("Review saved");render()}catch(err){sv.disabled=false;toast("Couldn't save: "+(err.message||err))}}}
 /* imported trades with no screenshot, notes or emotions yet = waiting for review */
-const needsReview=t=>t.imported&&!t.reviewed&&!((t.shots||[]).length||String(t.notes||"").trim()||String(t.feeling||"").trim()||(t.emotions||[]).length);
+const needsReview=t=>t.imported&&!t.reviewed&&!(t._shotsPending||(t.shots||[]).length||String(t.notes||"").trim()||String(t.feeling||"").trim()||(t.emotions||[]).length);
 const toReview=()=>S.trades.filter(needsReview).sort(byDT);
 function reviewCard(){const n=toReview().length;if(!n)return "";
   return `<div class="card review-card"><span class="rv-ic">📝</span><div class="rv-tx"><b>${n} imported trade${n===1?"":"s"} to review</b><span class="mut">Add the screenshot, your emotions and what you learned, one trade after another.</span></div><button class="btn pri" id="rvStart" type="button">Start review ›</button></div>`}
@@ -3681,7 +3705,7 @@ function bindReviewBar(t){const L=S._review;if(!L||!$("#rbNext"))return;const i=
 function kpi(l,v,s,x){return `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:""}${x||""}</div>`}
 function tcard(t){const n=tradeNet(t),R=tradeR(t),res=resultOf(t);
   return `<div class="tcard" data-id="${t.id}">
-    <div class="thumb" style="${t.shots&&t.shots[0]?`background-image:url('${t.shots[0]}')`:""}">${t.shots&&t.shots[0]?"":"no image"}</div>
+    <div class="thumb${t._shotsPending?" loading":""}" style="${t.shots&&t.shots[0]?`background-image:url('${t.shots[0]}')`:""}">${t.shots&&t.shots[0]||t._shotsPending?"":"no image"}</div>
     <div class="tmeta"><div class="t1"><span class="mono">${esc(t.symbol)}</span><span class="tag ${t.side==="Long"?"long":"short"}">${t.side==="Long"?"▲ Long":"▼ Short"}</span><span class="tag ${res==="Win"?"win":res==="Loss"?"loss":""}">${res}</span>${(t.emotions||[]).map(e=>`<span class="tag ${EMO_BAD.includes(e)?"bad":"good"}">${esc(e)}</span>`).join("")}</div>
       <div class="t2">${esc(t.time||"")} · ${esc(t.qty||"")} ${isLots(t)?I18N.t("lots"):"ct"} ·${esc(t.setup||"No setup")} · ${esc(t.account||"")}${t.remark?" · "+esc(t.remark):""}</div></div>
     <div class="tpnl ${cls(n)}">${smoney(n)}<div class="mut" style="font-size:11px;font-weight:600">${isFinite(R)?R.toFixed(2)+"R":""}</div></div>${S.readonly?"":`<button type="button" class="tc-edit" data-tedit="${t.id}" title="Edit trade">✎</button>`}</div>`}
@@ -3704,7 +3728,7 @@ function vTradePage(el,id){const t=S.trades.find(x=>x.id===id);if(!t){S.page=nul
 function tradeDetail(t,h="h1"){const n=tradeNet(t),R=tradeR(t),risk=tradeRisk(t),m=MK[rootOf(t.symbol)];
   return `<${h} class="td-h"><span class="mono">${esc(t.symbol)}</span> ${t.side==="Long"?'<span class="pos">▲ Long</span>':'<span class="neg">▼ Short</span>'} · <span class="${cls(n)} mono">${smoney(n)}</span></${h}>
    <p class="sub">${fmtDate(t.date)} ${esc(t.time||"")} · ${esc(t.account||"No account")}</p>
-   ${(t.shots||[]).map((s,i)=>`<img class="cover" src="${s}" alt="Trade screenshot ${i+1}" style="margin-top:${i?10:0}px">`).join("")||`<div class="card empty">No screenshot</div>`}
+   ${t._shotsPending?`<p class="mut shots-wait">${esc(I18N.t("Loading screenshots…"))}</p>`:""}${(t.shots||[]).map((s,i)=>`<img class="cover" src="${s}" alt="Trade screenshot ${i+1}" style="margin-top:${i?10:0}px">`).join("")||`<div class="card empty">No screenshot</div>`}
    ${t.remark?`<div class="remark">📝 ${esc(t.remark)}</div>`:""}
    ${v3Levels(t)}
    <div class="props">
@@ -3802,7 +3826,8 @@ function compress(file,maxW=1280,maxBytes=170000){return new Promise((res,rej)=>
   if(out.length*.75>maxBytes){const c2=document.createElement("canvas");c2.width=w*.7;c2.height=h*.7;c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height);out=c2.toDataURL("image/jpeg",.6)}
   res(out)};img.onerror=rej;img.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 
-function editTrade(t0){
+async function editTrade(t0){
+  if(t0&&t0._shotsPending){if(!(await needShots()))return;t0=S.trades.find(x=>x.id===t0.id)||t0;if(t0._shotsPending)return}
   /* cool-down: max trades or max daily loss reached today */
   if(!t0&&!S._cdOk&&!S.readonly){const cd=coolDown(todayStr());if(cd){confirmBox(I18N.t(cd.why==="loss"?"You reached your max daily loss today. The disciplined move is to stop trading. Log a trade you already took?":"You reached your max trades for today. The disciplined move is to stop trading. Log a trade you already took?"),()=>{S._cdOk=1;setTimeout(()=>{editTrade(null);S._cdOk=0},50)});return}}
   /* fast logging: a new trade starts with the last symbol, account, size and session you used, and the time now */
@@ -4211,7 +4236,7 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&(e.key==="k"|
 /* 📨 admin: weekly summary ready to copy or share on Telegram */
 
 /* ============ UPDATE BANNER: version.json changes on every publish -> ask the user to refresh ============ */
-const APP_VER="2026-12-03f";window.APP_V=APP_VER;
+const APP_VER="2026-12-03g";window.APP_V=APP_VER;
 (function updWatch(){let shown=false;
   const show=()=>{if(shown||document.getElementById("updBar"))return;shown=true;const b=document.createElement("div");b.id="updBar";b.setAttribute("role","status");
     b.innerHTML=`<span class="ub-ico">🚀</span><span class="ub-txt"><b>${I18N.t("New update available")}</b><small>${I18N.t("Refresh to get the latest version.")}</small></span><button class="ub-go">${I18N.t("Refresh")}</button><button class="ub-x" aria-label="${I18N.t("Later")}">✕</button>`;
@@ -4554,7 +4579,7 @@ function delStats(a){if(!a||a==="all")return;const ids=S.trades.filter(t=>t.acco
      <label class="f"><span>Type DELETE to confirm</span><input class="i" id="stWord" autocomplete="off" placeholder="DELETE"></label>
      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="stNo">Cancel</button><button class="btn st-danger" id="stYes" disabled>🗑 <span>Delete</span></button></div>`);
     $("#stNo").onclick=closeModal;const w=$("#stWord"),y=$("#stYes");w.oninput=()=>{y.disabled=w.value.trim().toUpperCase()!==word};
-    y.onclick=async()=>{y.disabled=true;y.textContent="…";try{await Bin.put(a,S.trades.filter(t=>t.account===a));await API.deleteTrades(ids);const s=new Set(ids);S.trades=S.trades.filter(t=>!s.has(t.id));if(S.acct===a)S.acct="all";S.calMonth=null;closeModal();render();toast(`${ids.length} trades deleted`)}catch(e){y.disabled=false;y.textContent="Delete";toast("Couldn't delete: "+(e.message||e))}}}
+    y.onclick=async()=>{const yh=y.innerHTML;y.disabled=true;y.textContent="…";if(!(await needShots())){y.disabled=false;y.innerHTML=yh;return}try{await Bin.put(a,S.trades.filter(t=>t.account===a));await API.deleteTrades(ids);const s=new Set(ids);S.trades=S.trades.filter(t=>!s.has(t.id));if(S.acct===a)S.acct="all";S.calMonth=null;closeModal();render();toast(`${ids.length} trades deleted`)}catch(e){y.disabled=false;y.textContent="Delete";toast("Couldn't delete: "+(e.message||e))}}}
 
 /* ============ SHARE (public view-only link + QR code) ============ */
 const shareURL=tok=>`${location.origin}${location.pathname}?share=${tok}`;
@@ -5155,7 +5180,7 @@ function bindImpFiles(el){
   $$("[data-imfstats]",el).forEach(b=>b.onclick=()=>{const f=impFiles().find(x=>x.key===b.dataset.imfstats);if(!f)return;S.acct=f.accts.length===1?f.accts[0]:"all";S.range="all";S.calMonth=null;go("stats")});
   $$("[data-imfdel]",el).forEach(b=>b.onclick=()=>{const f=impFiles().find(x=>x.key===b.dataset.imfdel);if(!f)return;
     confirmBox(`${I18N.t("Delete this file and its")} ${f.ts.length} ${I18N.t("trades")}? (${f.file||f.accts.join(", ")}) — ${I18N.t("You can restore it for 7 days from Recently deleted.")}`,async()=>{
-      const ids=f.ts.map(t=>t.id);try{await Bin.put(f.file||f.accts.join(", "),f.ts);await API.deleteTrades(ids);const s=new Set(ids);S.trades=S.trades.filter(t=>!s.has(t.id));render();toast(`${ids.length} ${I18N.t("trades deleted")}`)}catch(e){toast("Couldn't delete: "+(e.message||e))}})})}
+      if(!(await needShots()))return;const ids=f.ts.map(t=>t.id);try{await Bin.put(f.file||f.accts.join(", "),f.ts);await API.deleteTrades(ids);const s=new Set(ids);S.trades=S.trades.filter(t=>!s.has(t.id));render();toast(`${ids.length} ${I18N.t("trades deleted")}`)}catch(e){toast("Couldn't delete: "+(e.message||e))}})})}
 /* Undo an import: for a short time after importing, remove exactly those trades */
 const UNDO_MS=15000;
 function bindUndo(el){const b=$("#impUndo",el);if(!b)return;const s=S._impDone;
