@@ -23,7 +23,7 @@ function base(el,{h=260,fov=45,pos=[0,0,10],look=[0,0,0],drag=true}={}){
   const onTap=(objs,cb)=>cv.addEventListener("click",e=>{if(moved>8)return;const hit=pick(e,objs);if(hit)cb(hit,e)});
   const ro=new ResizeObserver(()=>{const w2=el.clientWidth;if(!w2)return;r.setSize(w2,h);cam.aspect=w2/h;cam.updateProjectionMatrix()});ro.observe(el);
   const clock=new THREE.Clock();let tick=()=>{};
-  (function loop(){if(!el.isConnected){ro.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(mt=>{if(mt.map)mt.map.dispose();mt.dispose()})});r.dispose();return}
+  (function loop(){if(!el.isConnected){ro.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(mt=>{if(mt.map&&mt.map.dispose)mt.map.dispose();if(mt.dispose)mt.dispose()})});r.dispose();return}
     requestAnimationFrame(loop);if(document.hidden||busy(loop))return;tick(clock.getElapsedTime(),st);r.render(scene,cam)})();
   return {r,scene,cam,grp,st,cv,pick,onTap,setTick:f=>tick=f}}
 const overlay=(el,html,cls)=>{const d=document.createElement("div");d.className="a3-ov "+(cls||"");d.innerHTML=html;el.appendChild(d);return d};
