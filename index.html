@@ -444,6 +444,27 @@ html[lang=ar] .gate-name,html[lang=ar] .gate-hint{letter-spacing:0}
 .promo-s{font-size:12px;color:var(--muted);margin-top:2px}
 .promo-code{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--gold2);letter-spacing:.12em;border:1px solid rgba(59,130,246,.4);border-radius:6px;padding:1px 6px}
 .promo-r{display:flex;gap:6px;justify-content:flex-end}
+/* Earn2Trade ad when entering the account */
+#e2tAd{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:16px;background:rgba(3,5,10,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .3s}
+#e2tAd.on{opacity:1}#e2tAd .ea-card{position:relative;width:min(400px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:24px;padding:18px 18px 14px;color:#f3f4f7;
+  background:radial-gradient(70% 90% at 100% 0%,rgba(245,185,66,.22),transparent 60%),radial-gradient(80% 100% at 0% 0%,rgba(59,90,220,.35),transparent 65%),#10131c;
+  border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px -20px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.1);transform:translateY(24px) scale(.97);transition:transform .4s cubic-bezier(.2,.9,.25,1.1)}
+#e2tAd.on .ea-card{transform:none}
+#e2tAd .ea-x{position:absolute;top:10px;inset-inline-end:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.09);color:#d0d4dd;font-size:16px;cursor:pointer}
+#e2tAd .ea-x:hover{background:rgba(255,255,255,.18)}
+#e2tAd .ea-tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#d9dce4}
+#e2tAd .ea-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:10px 0 12px}#e2tAd h3{margin:0;font-size:22px}#e2tAd .ea-hd p{margin:2px 0 0;color:#a3a8b5;font-size:13px}
+#e2tAd .ea-big{text-align:end;line-height:1}#e2tAd .ea-big small{display:block;font-size:11px;color:#c9cdd6;text-transform:uppercase;letter-spacing:.08em}#e2tAd .ea-big b{font-size:44px;letter-spacing:-.04em;color:#f5b942}
+#e2tAd .ea-rows{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+#e2tAd .ea-rows li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+#e2tAd .ea-rows li>span{display:grid}#e2tAd .ea-rows small{color:#a3a8b5;font-size:11.5px}#e2tAd .ea-rows em{font-style:normal;font-weight:800;color:#f5b942;font-size:17px}
+#e2tAd .ea-code{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px dashed rgba(245,185,66,.6);border-radius:14px;padding:8px 8px 8px 12px;background:rgba(245,185,66,.07)}
+#e2tAd .ea-code small{display:block;color:#a3a8b5;font-size:11px}#e2tAd .ea-code b{font:700 20px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;color:#f2dfbd}
+#e2tAd .ea-go{display:block;width:100%;margin-top:10px;padding:13px;text-align:center;font-size:15px;font-weight:800;text-decoration:none;color:#1b1300;border:0;border-radius:14px;background:linear-gradient(180deg,#ffd77a,#f5b942);box-shadow:0 10px 30px -12px rgba(245,185,66,.8)}
+#e2tAd .ea-go:hover{filter:brightness(1.06)}#e2tAd .ea-go span{text-decoration:none}
+#e2tAd .ea-big b,#e2tAd .ea-rows em,.promo-pct{direction:ltr;unicode-bidi:isolate}
+#e2tAd .ea-small{margin:8px 0 0;font-size:11px;color:#8b90a0}
+@media (prefers-reduced-motion:reduce){#e2tAd,#e2tAd .ea-card{transition:none}}
 .promo-r .btn{white-space:nowrap}
 @media(max-width:430px){.promo{grid-template-columns:1fr}.promo-r .btn{flex:1;justify-content:center;text-align:center}}
 .promo-gw{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;color:#ffd77a;text-align:center;line-height:1.35;
@@ -2268,7 +2289,8 @@ html:not([data-theme=light]) input[type=checkbox],html:not([data-theme=light]) i
  addEventListener("error",function(e){if(e&&e.message)push(e.message,e.filename,e.lineno)});
  addEventListener("unhandledrejection",function(e){var r=e&&e.reason;push("Unhandled: "+(r&&(r.message||r)),r&&r.stack&&(String(r.stack).match(/https?:[^\s)]+?\.js/)||[])[0],0)});
  window.__errSend=send})();</script>
-<script src="i18n.js?v=2026-12-03c"></script>
+<script src="e2t-promo.js"></script><!-- Earn2Trade current offer, updated twice a day by a GitHub robot -->
+<script src="i18n.js?v=2026-12-03d"></script>
 <!-- the firm list stays here (trade costs use it); news explanations, the indicator video, the tour video, the Cerebra intro and
      the prop firm prices / codes / translations load only when a page needs them (see need() in the app script) -->
 <script src="propfirms.js"></script>
@@ -2612,6 +2634,7 @@ async function enter(u){
   if(PLAYER){await loadSubject(u,false);go("course")}
   else if(u.role==="admin"){S.view="admin";await loadSubject(u,false);go("admin")}
   else{await loadSubject(u,false);go(location.hash.slice(1)||"today");setTimeout(maybeTour,1500)}
+  if(!PLAYER)setTimeout(()=>e2tAd(0),2600);
   S._commR=null;settingsPull();rqReadyLoad();
   if(!S._demo)setTimeout(legalCheck,4000);
 }
@@ -4179,7 +4202,7 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&(e.key==="k"|
 /* 📨 admin: weekly summary ready to copy or share on Telegram */
 
 /* ============ UPDATE BANNER: version.json changes on every publish -> ask the user to refresh ============ */
-const APP_VER="2026-12-03c";window.APP_V=APP_VER;
+const APP_VER="2026-12-03d";window.APP_V=APP_VER;
 (function updWatch(){let shown=false;
   const show=()=>{if(shown||document.getElementById("updBar"))return;shown=true;const b=document.createElement("div");b.id="updBar";b.setAttribute("role","status");
     b.innerHTML=`<span class="ub-ico">🚀</span><span class="ub-txt"><b>${I18N.t("New update available")}</b><small>${I18N.t("Refresh to get the latest version.")}</small></span><button class="ub-go">${I18N.t("Refresh")}</button><button class="ub-x" aria-label="${I18N.t("Later")}">✕</button>`;
@@ -5318,17 +5341,50 @@ function vIndicator(el){const has=!!INDICATOR.url;
    <p class="mut pf-disc">ℹ️ <span>An indicator is a tool, not a signal service. Always follow your plan and your risk rules.</span></p>`;
   need("tvx").then(()=>{const r=$("#tvxRoot",el);if(r&&r.isConnected&&window.TVX)TVX.mount(r)}).catch(()=>{})}
 /* ============ Earn2Trade partner promo ============ */
-const PROMO={url:"https://www.earn2trade.com/?a_pid=BROWN23",code:"BROWN23",pct:60};
+/* Earn2Trade's current offer (e2t-promo.js, updated twice a day from earn2trade.com by .github/workflows/e2t-promo.yml).
+   BROWN23 always gets Earn2Trade's current offer and credits Brown Algo. Past the end date the % is hidden. */
+const PROMO=(()=>{const P=window.E2T_PROMO||{},live=P.max>0&&(!P.ends||new Date().toISOString().slice(0,10)<=P.ends);
+  return {url:P.url||"https://www.earn2trade.com/?a_pid=BROWN23",code:P.code||"BROWN23",pct:live?P.max:0,live,tcp:P.tcp||0,gau:P.gau||0,acc:P.acc||0,months:P.months||0,ends:P.ends||"",key:[P.tcp,P.gau,P.acc,P.ends].join("-")}})();
 function promoHTML(){return `<div class="promo"><div class="promo-l"><div class="promo-tag">Partner offer</div>
-  <div class="promo-t"><b>Earn2Trade</b> <span class="promo-pct">-${PROMO.pct}%</span></div>
+  <div class="promo-t"><b>Earn2Trade</b> ${PROMO.live?`<span class="promo-pct" data-notr>-${PROMO.pct}%</span>`:""}</div>
   <div class="promo-s">Use code <span class="promo-code" data-notr>${PROMO.code}</span></div></div>
   <div class="promo-r"><button type="button" class="btn sm promo-copy">Copy code</button>
-  <a class="btn sm pri" href="${PROMO.url}" target="_blank" rel="sponsored noopener">Get 60% off</a></div>
+  <a class="btn sm pri" href="${PROMO.url}" target="_blank" rel="sponsored noopener">${PROMO.live?"Get the discount":"Open Earn2Trade"}</a></div>
   </div>`}/* the "buy with this code = giveaway draw" line is hidden until the giveaway has written official rules (a draw tied to a purchase is regulated) */
 $$("[data-promo]").forEach(el=>el.innerHTML=promoHTML());
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest(".promo-copy");if(!b)return;
   try{await navigator.clipboard.writeText(PROMO.code)}catch(err){const t=document.createElement("textarea");t.value=PROMO.code;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}
   toast("Code BROWN23 copied");affTrack("copy","earn2trade",b)});
+/* ---- 🎟️ Earn2Trade ad when a member enters the account: once per visit; ✕ closes it (not shown again for 24 h,
+   unless Earn2Trade starts a new offer). Waits for the tour, the terms screen or any open window to finish. ---- */
+function e2tAd(tries){if(!S.me||!PROMO.live||document.getElementById("e2tAd"))return;
+  let seen=false,closed=null;try{seen=sessionStorage.getItem("tv_e2t_ad")==="1";closed=JSON.parse(localStorage.getItem("tv_e2t_ad_x")||"null")}catch(e){}
+  if(seen||(closed&&closed.k===PROMO.key&&Date.now()-closed.t<864e5))return;
+  if(!$("#modal").classList.contains("hidden")||$("#tour")||$("#cereSplash")){if(tries<6)setTimeout(()=>e2tAd(tries+1),5000);return}
+  try{sessionStorage.setItem("tv_e2t_ad","1")}catch(e){}
+  const end=PROMO.ends?new Date(PROMO.ends+"T12:00:00").toLocaleDateString(I18N.locale(),{day:"numeric",month:"long"}):"",
+   row=(name,pct,note)=>pct?`<li><span><b data-notr>${name}</b>${note?`<small>${note}</small>`:""}</span><em data-notr>-${pct}%</em></li>`:"",
+   same=PROMO.tcp&&PROMO.tcp===PROMO.gau;
+  const d=document.createElement("div");d.id="e2tAd";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","e2tAdT");
+  d.innerHTML=`<div class="ea-card"><button type="button" class="ea-x" aria-label="${esc(I18N.t("Close"))}">✕</button>
+   <span class="ea-tag">Partner offer</span>
+   <div class="ea-hd"><div><h3 id="e2tAdT">Earn2Trade</h3><p>Prop firm evaluations, with Brown Algo's code</p></div>
+    <div class="ea-big"><small>up to</small><b data-notr>-${PROMO.pct}%</b></div></div>
+   <ul class="ea-rows">${same?row("Trader Career Path · Gauntlet",PROMO.tcp,PROMO.months?`<span>first</span> <span data-notr>${PROMO.months}</span> <span>months</span>`:""):
+     row("Trader Career Path",PROMO.tcp,PROMO.months?`<span>first</span> <span data-notr>${PROMO.months}</span> <span>months</span>`:"")+row("Gauntlet",PROMO.gau,"")}${row("Access",PROMO.acc,`<span>one-time payment</span>`)}</ul>
+   <div class="ea-code"><span><small>Use code</small><b data-notr>${esc(PROMO.code)}</b></span><button type="button" class="btn sm ea-copy">Copy code</button></div>
+   <a class="btn pri ea-go" href="${esc(PROMO.url)}" target="_blank" rel="sponsored noopener"><span>Get the discount</span> ↗</a>
+   <p class="ea-small">${end?`<span>Offer ends</span> <span data-notr>${esc(end)}</span> · `:""}<span>Discount set by Earn2Trade, checked twice a day.</span></p>
+   <p class="ea-small">Education only. Most traders fail evaluations: only pay what you can afford to lose.</p></div>`;
+  document.body.appendChild(d);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("on")));
+  const place="account ad",tr=k=>{try{API.track(k,"earn2trade",place)}catch(e){}};tr("view");
+  const close=()=>{if(!d.isConnected)return;d.classList.remove("on");try{localStorage.setItem("tv_e2t_ad_x",JSON.stringify({k:PROMO.key,t:Date.now()}))}catch(e){}
+    document.removeEventListener("keydown",onKey);tr("close");setTimeout(()=>d.remove(),350)},onKey=e=>{if(e.key==="Escape")close()};
+  d.querySelector(".ea-x").onclick=close;d.onclick=e=>{if(e.target===d)close()};document.addEventListener("keydown",onKey);
+  d.querySelector(".ea-copy").onclick=async e=>{e.stopPropagation();try{await navigator.clipboard.writeText(PROMO.code)}catch(err){}toast(I18N.t("Code copied")+": "+PROMO.code);tr("copy")};
+  d.querySelector(".ea-go").onclick=()=>{tr("link");setTimeout(close,300)};
+  setTimeout(()=>{const b=d.querySelector(".ea-copy");if(b)b.focus()},400)}
 /* ---- affiliate & coupon clicks: counted for the admin dashboard (which firm, what, from which page) ---- */
 function affPlace(el){if(el&&el.closest){if(el.closest("#auth"))return "login page";if(el.closest(".about-hero,.about"))return "about";}
   return S.view==="propfirms"?(S._pfId?"prop firm page":"prop firm list"):(S.view||"site")}

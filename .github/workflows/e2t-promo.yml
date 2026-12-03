@@ -1,0 +1,39 @@
+# Earn2Trade offer, kept up to date by itself (free, no extra account).
+# Twice a day it reads Earn2Trade's current public offer on earn2trade.com (the % that the partner code
+# BROWN23 gets) and updates e2t-promo.js (welcome ad, pop-ups, coupon box) + the prop firm tracker's
+# Earn2Trade discount, with a line in the tracker's update log. No change -> nothing is written.
+# If earn2trade.com can't be read, the run fails and GitHub emails the owner; the site keeps the last
+# offer and hides the % by itself after the offer's end date.
+name: Earn2Trade offer update
+on:
+  schedule:
+    - cron: "17 5 * * *"    # 06:17 Algeria
+    - cron: "17 17 * * *"   # 18:17 Algeria
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: e2t-promo
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read Earn2Trade's current offer
+        run: python3 .github/scripts/e2t_promo.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish the change
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then echo "Nothing to publish"; exit 0; fi
+          git config user.name "TRADEVERSITY bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add e2t-promo.js propfirms-coupons.js propfirms-updates.js
+          git commit -m "Earn2Trade offer update (automatic, from earn2trade.com)"
+          git push
+          # a push made by this robot doesn't start the site build by itself: ask GitHub Pages to publish
+          curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || echo "::warning::Pages build request failed; the next push publishes it"

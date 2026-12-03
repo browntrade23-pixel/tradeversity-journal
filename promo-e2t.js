@@ -1,4 +1,4 @@
-/* Earn2Trade partner code pop-up (BROWN23, -60%) + anonymous partner click counter for the public pages.
+/* Earn2Trade partner code pop-up (BROWN23 + Earn2Trade's current %, from e2t-promo.js, updated twice a day) + anonymous partner click counter for the public pages.
    Counts only: what happened (view / copy / link / close), which firm, which page. No account, no IP, no cookie.
    <script src="promo-e2t.js" data-place="landing" defer></script>   (data-popup="0" = count clicks only, no pop-up) */
 (function(){
@@ -13,12 +13,14 @@
   document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.closest("#e2tPop"))return;var h=a.href.toLowerCase();
     var f=h.indexOf("earn2trade.com")>=0?"earn2trade":h.indexOf("bulenox.com")>=0?"bulenox":null;if(f)track("link",f,PLACE)},true);
   if(!POP)return;
-  var T={en:["Partner offer","Earn2Trade evaluation","60% off with code","Copy","Copied","Get 60% off","Close","Education only. Most traders fail evaluations: only pay what you can afford to lose."],
-    fr:["Offre partenaire","Évaluation Earn2Trade","-60 % avec le code","Copier","Copié","Obtenir -60 %","Fermer","Uniquement éducatif. La plupart des traders échouent aux évaluations : ne payez que ce que vous pouvez perdre."],
-    ar:["عرض شريك","تقييم Earn2Trade","خصم 60% بالكود","نسخ","تم النسخ","احصل على خصم 60%","إغلاق","للتعليم فقط. معظم المتداولين يفشلون في التقييمات: لا تدفع إلا ما تستطيع خسارته."]};
+  /* {n} = Earn2Trade's current % (highest); without a current offer the pop-up shows the code only */
+  var T={en:["Partner offer","Earn2Trade evaluation","Up to {n}% off with code","Copy","Copied","Get the discount","Close","Education only. Most traders fail evaluations: only pay what you can afford to lose.","Partner code","Open Earn2Trade"],
+    fr:["Offre partenaire","Évaluation Earn2Trade","Jusqu'à -{n} % avec le code","Copier","Copié","Obtenir la réduction","Fermer","Uniquement éducatif. La plupart des traders échouent aux évaluations : ne payez que ce que vous pouvez perdre.","Code partenaire","Ouvrir Earn2Trade"],
+    ar:["عرض شريك","تقييم Earn2Trade","خصم حتى {n}% بالكود","نسخ","تم النسخ","احصل على الخصم","إغلاق","للتعليم فقط. معظم المتداولين يفشلون في التقييمات: لا تدفع إلا ما تستطيع خسارته.","كود الشريك","افتح Earn2Trade"]};
+  function offer(){var P=window.E2T_PROMO||{},live=P.max>0&&(!P.ends||new Date().toISOString().slice(0,10)<=P.ends);return live?P.max:0}
   function hidden(){try{if(sessionStorage.getItem("tv_e2t_seen"))return true;var c=+localStorage.getItem("tv_e2t_closed")||0;return Date.now()-c<3*864e5}catch(e){return false}}
   function show(){if(hidden()||document.getElementById("e2tPop"))return;try{sessionStorage.setItem("tv_e2t_seen","1")}catch(e){}
-    var l=(document.documentElement.lang||"en").slice(0,2),t=T[l]||T.en,rtl=l==="ar";
+    var l=(document.documentElement.lang||"en").slice(0,2),t=T[l]||T.en,rtl=l==="ar",n=offer();
     var st=document.createElement("style");st.textContent="#e2tPop{position:fixed;z-index:9999;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,140%);width:min(420px,calc(100% - 24px));"
      +"border-radius:24px;padding:16px 16px 14px;color:#f3f4f7;font:14px/1.45 Geist,Inter,system-ui,sans-serif;background:radial-gradient(70% 90% at 100% 0%,rgba(190,50,70,.30),transparent 60%),radial-gradient(80% 100% at 0% 0%,rgba(60,90,200,.35),transparent 65%),rgba(16,18,26,.94);"
      +"border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px -20px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.10);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform .45s cubic-bezier(.2,.9,.25,1.1)}"
@@ -32,9 +34,9 @@
     document.head.appendChild(st);
     var d=document.createElement("div");d.id="e2tPop";d.setAttribute("role","dialog");d.setAttribute("aria-label",t[1]);if(rtl)d.dir="rtl";
     d.innerHTML='<button class="x" type="button" aria-label="'+t[6]+'">✕</button><span class="tg">'+t[0]+'</span>'
-     +'<div class="hd"><div><b>'+t[1]+'</b><small>'+t[2]+'</small></div><div class="p">-60%</div></div>'
+     +'<div class="hd"><div><b>'+t[1]+'</b><small>'+(n?t[2].replace("{n}",n):t[8])+'</small></div>'+(n?'<div class="p">-'+n+'%</div>':'')+'</div>'
      +'<div class="cd"><b>'+CODE+'</b><button class="c" type="button">'+t[3]+'</button></div>'
-     +'<a class="g" href="'+URL_E2T+'" target="_blank" rel="sponsored noopener">'+t[5]+' ↗</a><p class="r">'+t[7]+'</p>';
+     +'<a class="g" href="'+URL_E2T+'" target="_blank" rel="sponsored noopener">'+(n?t[5]:t[9])+' ↗</a><p class="r">'+t[7]+'</p>';
     document.body.appendChild(d);requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add("on")})});
     track("view","earn2trade",PLACE+" popup");
     d.querySelector(".x").onclick=function(){d.classList.remove("on");try{localStorage.setItem("tv_e2t_closed",String(Date.now()))}catch(e){}track("close","earn2trade",PLACE+" popup");setTimeout(function(){d.remove()},500)};
@@ -42,6 +44,7 @@
       (navigator.clipboard?navigator.clipboard.writeText(CODE):Promise.reject()).then(ok,ok);track("copy","earn2trade",PLACE+" popup")};
     d.querySelector("a.g").onclick=function(){track("link","earn2trade",PLACE+" popup")};
     document.addEventListener("keydown",function k(e){if(e.key==="Escape"&&document.getElementById("e2tPop")){d.querySelector(".x").click();document.removeEventListener("keydown",k)}})}
-  var go=function(){setTimeout(show,2500)};
+  var go=function(){var s=document.createElement("script");s.src="/e2t-promo.js";var ok=false,run=function(){if(ok)return;ok=true;setTimeout(show,2500)};
+    s.onload=run;s.onerror=run;setTimeout(run,6000);document.head.appendChild(s)};
   if(document.readyState==="complete")go();else addEventListener("load",go);
 })();

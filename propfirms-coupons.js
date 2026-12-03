@@ -4,7 +4,7 @@
    The twice-monthly update checks these discounts. Every change must also be logged in propfirms-updates.js. */
 window.PF_COUPONS={
   BROWN23:{
-    earn2trade:{pct:60,url:"https://www.earn2trade.com/?a_pid=BROWN23"},
+    earn2trade:{pct:50,url:"https://www.earn2trade.com/?a_pid=BROWN23"},
     bulenox:{pct:89,url:"https://bulenox.com/member/aff/go/brown_trader",prog:"Option 1"}
   }
 };
