@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = "https://www.earn2trade.com/"
 CODE, URL = "BROWN23", "https://www.earn2trade.com/?a_pid=BROWN23"
 OUT = ROOT / "e2t-promo.js"
+HIST = ROOT / "e2t-promo-history.json"  # every offer change, newest first (shown in the command center's Affiliate area)
 
 
 def fetch(url):
@@ -107,6 +108,13 @@ def main():
                    "   tcp / gau / acc = % off Trader Career Path / Gauntlet / Access (0 = no offer right now); months = how many months the TCP/GAU % lasts; ends = last day. */\n"
                    "window.E2T_PROMO=" + json.dumps(new, separators=(",", ":"), sort_keys=True) + ";\n", encoding="utf-8")
     print(f"Updated: TCP {tcp}% / Gauntlet {gau}% / Access {acc}%, ends {ends} (was {old.get('tcp')}/{old.get('gau')}/{old.get('acc')})")
+    try:
+        hist = json.loads(HIST.read_text(encoding="utf-8")) if HIST.exists() else []
+    except Exception:
+        hist = []
+    hist.insert(0, {"date": today, "tcp": tcp, "gau": gau, "acc": acc, "months": new["months"], "ends": new["ends"], "title": new["title"],
+                    "prev": {k: old.get(k) for k in ("tcp", "gau", "acc", "ends")} if old else None})
+    HIST.write_text(json.dumps(hist[:30], ensure_ascii=False, indent=1) + chr(10), encoding="utf-8")
 
     # prop firm tracker: its Earn2Trade programs are Trader Career Path + Gauntlet Mini -> the lower of the two
     pct = min(tcp, gau)

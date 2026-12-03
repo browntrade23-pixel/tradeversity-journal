@@ -1,0 +1,18 @@
+[
+ {
+  "date": "2026-12-03",
+  "tcp": 50,
+  "gau": 50,
+  "acc": 40,
+  "months": 2,
+  "ends": "2026-12-31",
+  "title": "Introducing Access",
+  "prev": {
+   "tcp": 60,
+   "gau": 60,
+   "acc": null,
+   "ends": null
+  },
+  "note": "First reading by the robot. The site said -60% before (November offer)."
+ }
+]
