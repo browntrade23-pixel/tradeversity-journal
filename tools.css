@@ -13,7 +13,7 @@ a{color:var(--ch2)}
 .wrap{max-width:980px;margin:0 auto;padding:16px 16px 40px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--tx);text-decoration:none;font-weight:800;letter-spacing:.4px}
-.brand i{width:36px;height:36px;background:url(brand/tdv-orb-192.png) center/contain no-repeat}
+.brand i{width:36px;height:36px;background:url(brand/tdv-orb-192.png?v=6) center/contain no-repeat}
 .langs{display:flex;gap:6px}
 .langs button{border:1px solid var(--edge);background:rgba(255,255,255,.05);color:var(--mut);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
 .langs button.on{background:var(--pearl);color:var(--ink);border-color:transparent;font-weight:700}

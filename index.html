@@ -18,18 +18,18 @@ if(window.top!==window.self){try{window.top.location.replace(window.self.locatio
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TRADEVERSITY</title>
 <meta name="description" content="TRADEVERSITY: the trading journal built for prop firm traders. Journal, statistics, prop firm rules, news alerts and risk tools in English, French and Arabic.">
-<link rel="icon" type="image/png" href="brand/tdv-orb-192.png">
-<link rel="apple-touch-icon" href="brand/tdv-app-180.png">
+<link rel="icon" type="image/png" href="brand/tdv-orb-192.png?v=6">
+<link rel="apple-touch-icon" href="brand/tdv-app-180.png?v=6">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TRADEVERSITY">
 <meta property="og:url" content="https://jointradeversity.com/">
 <meta property="og:title" content="TRADEVERSITY · Trading journal for prop firm traders">
 <meta property="og:description" content="The trading journal built for prop firm traders: journal, statistics, prop firm rules, news alerts, risk tools, and the Mentorship course.">
-<meta property="og:image" content="https://jointradeversity.com/brand/share-card.png?v=3">
+<meta property="og:image" content="https://jointradeversity.com/brand/share-card.png?v=6">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jointradeversity.com/brand/share-card.png?v=3">
+<meta name="twitter:image" content="https://jointradeversity.com/brand/share-card.png?v=6">
 <meta name="theme-color" content="#0b0f17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -57,8 +57,8 @@ a{color:var(--gold)}
 header.top{position:sticky;top:0;z-index:20;background:rgba(10,14,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .topin{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
-.logo{width:46px;height:46px;flex:none;background:url(brand/tdv-orb-192.png) center/contain no-repeat;animation:aura 3.2s ease-in-out infinite}
-.logo.lg{width:132px;height:132px;background-image:url(brand/tdv-orb-1024.png)}
+.logo{width:46px;height:46px;flex:none;background:url(brand/tdv-orb-192.png?v=6) center/contain no-repeat;animation:aura 3.2s ease-in-out infinite}
+.logo.lg{width:132px;height:132px;background-image:url(brand/tdv-orb-1024.png?v=6)}
 .brand.stack{flex-direction:column;text-align:center;gap:6px}
 @keyframes aura{0%,100%{filter:drop-shadow(0 0 2px rgba(214,222,236,.35))}50%{filter:drop-shadow(0 0 10px rgba(214,222,236,.75))}}
 @media(prefers-reduced-motion:reduce){.logo{animation:none}}
@@ -2297,7 +2297,7 @@ html:not([data-theme=light]) input[type=checkbox],html:not([data-theme=light]) i
  addEventListener("unhandledrejection",function(e){var r=e&&e.reason;if(r&&r.stack&&outside(r.stack))return;push("Unhandled: "+(r&&(r.message||r)),r&&r.stack&&(String(r.stack).match(/https?:[^\s)]+?\.js/)||[])[0],0)});
  window.__errSend=send})();</script>
 <script src="e2t-promo.js"></script><!-- Earn2Trade current offer, updated twice a day by a GitHub robot -->
-<script src="i18n.js?v=2026-12-04b"></script>
+<script src="i18n.js?v=2026-12-04c"></script>
 <!-- the firm list stays here (trade costs use it); news explanations, the indicator video, the tour video, the Cerebra intro and
      the prop firm prices / codes / translations load only when a page needs them (see need() in the app script) -->
 <script src="propfirms.js"></script>
@@ -4238,7 +4238,7 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&(e.key==="k"|
 /* 📨 admin: weekly summary ready to copy or share on Telegram */
 
 /* ============ UPDATE BANNER: version.json changes on every publish -> ask the user to refresh ============ */
-const APP_VER="2026-12-04b";window.APP_V=APP_VER;
+const APP_VER="2026-12-04c";window.APP_V=APP_VER;
 (function updWatch(){let shown=false;
   const show=()=>{if(shown||document.getElementById("updBar"))return;shown=true;const b=document.createElement("div");b.id="updBar";b.setAttribute("role","status");
     b.innerHTML=`<span class="ub-ico">🚀</span><span class="ub-txt"><b>${I18N.t("New update available")}</b><small>${I18N.t("Refresh to get the latest version.")}</small></span><button class="ub-go">${I18N.t("Refresh")}</button><button class="ub-x" aria-label="${I18N.t("Later")}">✕</button>`;
@@ -4597,7 +4597,7 @@ async function qrCard(url,label){const qrcode=await loadQR();const q=qrcode(0,"H
   x.fillStyle="#ffd27a";x.font="600 12px Inter,Arial,sans-serif";x.fillText("BY TRADEVERSITY",W/2,72);
   const ox=P,oy=96;x.fillStyle="#fff";x.fillRect(ox,oy,qs,qs);x.fillStyle="#05070b";
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+(k+m)*cs,oy+(r+m)*cs,cs,cs);
-  try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src="brand/tdv-orb-192.png"});
+  try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src="brand/tdv-orb-192.png?v=6"});
     const ls=Math.round(qs*.2),lx=ox+(qs-ls)/2,ly=oy+(qs-ls)/2;x.fillStyle="#fff";x.fillRect(lx-6,ly-6,ls+12,ls+12);x.drawImage(im,lx,ly,ls,ls)}catch(e){}
   x.fillStyle="#fff";x.font="700 20px Inter,Arial,sans-serif";x.fillText(String(label||I18N.t("My trading results")).slice(0,40),W/2,oy+qs+44);
   x.fillStyle="#9aa6bd";x.font="500 14px Inter,Arial,sans-serif";x.fillText(I18N.t("Scan to see my P&L calendar · view only"),W/2,oy+qs+72);
