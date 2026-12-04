@@ -39,6 +39,13 @@ ul{list-style:none;padding:0;margin:0}li{display:flex;gap:8px;align-items:center
   <div class="row" style="margin-top:10px"><button class="btn pri" id="tgyes" type="button">Post now on Telegram</button><button class="btn" id="tgno" type="button">Cancel</button></div>
   <p class="mut" id="tgst"></p>
  </div>
+ <div id="prep" class="card" hidden style="border-color:rgba(232,207,165,.7)">
+  <b>📐 Resize for each account · <span id="prname"></span></b>
+  <ul id="prlist" style="margin:8px 0"></ul>
+  <div class="bar"><i id="prbar"></i></div>
+  <div class="row"><button class="btn pri" id="pryes" type="button" hidden>Start</button><button class="btn" id="prno" type="button">Cancel</button></div>
+  <p class="mut" id="prst"></p>
+ </div>
  <div id="dc" class="card" hidden style="border-color:rgba(88,101,242,.7)">
   <b>💬 Post on Discord · TRADEVERSITY server</b>
   <label class="mut" style="display:block;margin:8px 0 4px">Channel</label>
@@ -83,6 +90,7 @@ async function start(){
   if(openerOk){addEventListener("message",function(e){if(e.source!==opener)return;var d=e.data;if(d&&d.type==="tv-upload-file"&&d.file instanceof Blob)upload(d.file);
     /* a Telegram channel post from the command center: shown here first, posted only when the admin presses the button in THIS window */
     if(d&&d.type==="tv-tg-post"&&/^https:\/\/([a-z0-9-]+\.)*(claude\.ai|claudeusercontent\.com)$/.test(e.origin))tgShow(d,e.origin);
+    if(d&&d.type==="tv-prepare"&&/^https:\/\/([a-z0-9-]+\.)*(claude\.ai|claudeusercontent\.com)$/.test(e.origin))prepShow(d,e.origin);
     if(d&&d.type==="tv-dc-post"&&/^https:\/\/([a-z0-9-]+\.)*(claude\.ai|claudeusercontent\.com)$/.test(e.origin))dcShow(d,e.origin)});try{opener.postMessage({type:"tv-upload-ready"},"*")}catch(e){openerOk=false}}}
 async function list(clean){
   var r=await sb.storage.from(BUCKET).list("",{limit:100,sortBy:{column:"created_at",order:"desc"}});
@@ -124,6 +132,94 @@ $("tgyes").onclick=async function(){if(!TG)return;var b=$("tgyes");b.disabled=tr
     if(j.ok){$("tgst").className="ok";$("tgst").textContent="✓ Posted on "+TG.chat+". You can close this window.";tgReply({ok:true});TG=null}
     else{$("tgst").className="err";$("tgst").textContent=j.error||"Failed";b.disabled=false;tgReply({ok:false,error:j.error||"failed"})}}
   catch(e){$("tgst").className="err";$("tgst").textContent="Connection problem: "+(e.message||e);b.disabled=false;tgReply({ok:false,error:"connection problem"})}};
+/* ---------- Resize for each account (4 Dec 2026): the command center sends the file (or a link from the 'social' folder) and the sizes it needs.
+   Each size is made here, in this window: the picture/video is fitted inside the new frame (nothing is cut off) over a blurred copy of itself,
+   then uploaded next to the original. Videos are re-recorded in real time (a 60-second video takes about a minute), all sizes at once. ---------- */
+var SIZES={"9x16":[1080,1920],"4x5":[1080,1350],"16x9":[1920,1080]},SIZE_TXT={"9x16":"9:16 · 1080×1920 (Reel, Short, Story, TikTok)","4x5":"4:5 · 1080×1350 (feed post)","16x9":"16:9 · 1920×1080 (YouTube video)"};
+var PJ=null;
+function prepReply(o){if(!PJ)return;try{opener.postMessage(Object.assign({type:"tv-prepared"},o),PJ.origin)}catch(e){}}
+function prepNote(m){$("prst").className="mut";$("prst").textContent=m;if(PJ){try{opener.postMessage({type:"tv-prep-progress",msg:m},PJ.origin)}catch(e){}}}
+function prepBar(p){$("prbar").style.width=Math.max(0,Math.min(100,p))+"%"}
+function prepShow(d,origin){var file=(d.file instanceof Blob)?d.file:null,url=String(d.url||""),asp=(Array.isArray(d.aspects)?d.aspects:[]).filter(function(k){return SIZES[k]}).filter(function(k,i,a){return a.indexOf(k)===i});
+  if(!file&&!url){try{opener.postMessage({type:"tv-prepared",ok:false,error:"No file to prepare."},origin)}catch(e){}return}
+  PJ={file:file,url:url,aspects:asp,origin:origin,name:file?(file.name||"video.mp4"):decodeURIComponent(url.split("/").pop()).replace(/^\d+-/,"")};
+  $("prep").hidden=false;$("prname").textContent=PJ.name;$("prbar").style.width="0";$("prst").textContent="";
+  $("prlist").innerHTML=asp.length?asp.map(function(k){return "<li>📐 "+esc(SIZE_TXT[k])+"</li>"}).join(""):'<li class="mut">No resizing needed: the file is uploaded as it is.</li>';
+  var isVid=file?/^video\//.test(file.type):!/\.(jpe?g|png|webp|gif)(\?|$)/i.test(url);
+  window.focus();$("prep").scrollIntoView({block:"start"});
+  var cap=HTMLMediaElement.prototype.captureStream||HTMLMediaElement.prototype.mozCaptureStream;
+  if(isVid&&asp.length&&!cap){$("pryes").hidden=false;$("pryes").disabled=false;prepNote("Press Start: the video plays silently here while each size is made. Keep this window open and in front until it's done.")}
+  else{$("pryes").hidden=true;if(isVid&&asp.length)prepNote("Making the sizes: the video plays silently here. Keep this window open and in front until it's done.");prepRun()}}
+function putFile(blob,name,type,label){return new Promise(function(res,rej){
+  var x=new XMLHttpRequest();x.open("POST",URL0+"/storage/v1/object/"+BUCKET+"/"+encodeURIComponent(name));
+  x.setRequestHeader("Authorization","Bearer "+token);x.setRequestHeader("apikey",KEY);x.setRequestHeader("x-upsert","false");x.setRequestHeader("Content-Type",type);
+  x.upload.onprogress=function(e){if(e.lengthComputable){var p=Math.round(e.loaded/e.total*100);prepBar(p);prepNote(label+" "+p+"% · "+(e.total/1048576).toFixed(1)+" MB")}};
+  x.onload=function(){if(x.status>=200&&x.status<300)res(pub(name));else{var m="";try{m=JSON.parse(x.responseText).message}catch(e){}rej(new Error("Upload refused"+(m?": "+m:" (HTTP "+x.status+")")+(x.status===403?". Log in again as admin with your 6-digit code.":"")))}};
+  x.onerror=function(){rej(new Error("The upload stopped (connection). Try again."))};x.send(blob)})}
+function near(w,h,k){var t=SIZES[k][0]/SIZES[k][1];return Math.abs(w/h-t)/t<0.03}
+function paint(j,src,sw,sh){var W=j.W,H=j.H,x=j.x,b=j.bg,bx=j.bx;
+  var c=Math.max(b.width/sw,b.height/sh);bx.drawImage(src,(b.width-sw*c)/2,(b.height-sh*c)/2,sw*c,sh*c);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(b,0,0,W,H);x.fillStyle="rgba(0,0,0,.35)";x.fillRect(0,0,W,H);
+  var f=Math.min(W/sw,H/sh),dw=Math.round(sw*f),dh=Math.round(sh*f);x.drawImage(src,Math.round((W-dw)/2),Math.round((H-dh)/2),dw,dh)}
+function frameJob(k){var W=SIZES[k][0],H=SIZES[k][1],c=document.createElement("canvas");c.width=W;c.height=H;
+  var bg=document.createElement("canvas");bg.width=Math.max(8,Math.round(W/36));bg.height=Math.max(8,Math.round(H/36));
+  return {k:k,W:W,H:H,c:c,x:c.getContext("2d"),bg:bg,bx:bg.getContext("2d")}}
+async function resizeImage(blob,keys){var bm=await createImageBitmap(blob),out={};
+  for(var i=0;i<keys.length;i++){var j=frameJob(keys[i]);paint(j,bm,bm.width,bm.height);
+    out[keys[i]]=await new Promise(function(r){j.c.toBlob(r,"image/jpeg",0.92)})}
+  return out}
+function mp4Type(){var L=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1.4d0028,mp4a.40.2","video/mp4;codecs=avc1.42E01F,mp4a.40.2","video/mp4"];
+  if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return "";for(var i=0;i<L.length;i++)if(MediaRecorder.isTypeSupported(L[i]))return L[i];return ""}
+function resizeVideo(blob,keys){return new Promise(function(res,rej){
+  var mime=mp4Type();if(!mime){rej(new Error("This browser can't make MP4 videos: update Google Chrome (or use Microsoft Edge), then try again."));return}
+  var v=document.createElement("video"),src=URL.createObjectURL(blob),done=false,iv=0,wd=0,ac=null,jobs=[];v.muted=true;v.playsInline=true;v.preload="auto";
+  var stopAll=function(){clearInterval(iv);clearInterval(wd);try{v.pause()}catch(e){}jobs.forEach(function(j){try{if(j.r.state!=="inactive")j.r.stop()}catch(e){}});if(ac)try{ac.close()}catch(e){}};
+  var fail=function(m){if(done)return;done=true;stopAll();try{URL.revokeObjectURL(src)}catch(e){}rej(new Error(m))};
+  v.onerror=function(){fail("This video can't be read in the browser. Export it as MP4 (H.264) and try again.")};
+  v.onloadedmetadata=function(){if(jobs.length||done)return;
+    var sw=v.videoWidth,sh=v.videoHeight,dur=v.duration;if(!sw||!sh||!isFinite(dur)||dur<=0){fail("This video has no picture size or length. Export it as MP4 and try again.");return}
+    /* sound: taken straight from the video (works while it plays silently); old browsers: Web Audio */
+    var aud=[];try{var cs=(v.captureStream||v.mozCaptureStream).call(v);aud=cs.getAudioTracks()}catch(e){aud=null}
+    if(aud===null){try{var AC=window.AudioContext||window.webkitAudioContext;ac=new AC();var dst=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(dst);aud=dst.stream.getAudioTracks()}catch(e){fail("This browser can't copy the video's sound: use Google Chrome or Microsoft Edge.");return}}
+    var vb=Math.round(Math.min(8e6,Math.max(1e6,(44*8*1048576)/dur-160e3))),stopped=0;
+    try{jobs=keys.map(function(k){var j=frameJob(k),st=j.c.captureStream(30);aud.forEach(function(t){st.addTrack(t.clone())});
+      j.ch=[];j.r=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:vb,audioBitsPerSecond:128000});j.r.ondataavailable=function(e){if(e.data&&e.data.size)j.ch.push(e.data)};
+      j.r.onerror=function(e){fail("Making the "+k.replace("x",":")+" size failed"+(e&&e.error&&e.error.message?": "+e.error.message:"")+". Press Publish again in the command center.")};return j})}
+    catch(e){fail("This browser can't record the new size: "+(e&&e.message||e)+". Use Google Chrome or Microsoft Edge.");return}
+    var draw=function(){jobs.forEach(function(j){paint(j,v,sw,sh)})};
+    jobs.forEach(function(j){j.r.onstop=function(){if(++stopped<jobs.length||done)return;done=true;stopAll();var out={};jobs.forEach(function(q){out[q.k]=new Blob(q.ch,{type:"video/mp4"})});URL.revokeObjectURL(src);res(out)}});
+    v.onended=function(){draw();clearInterval(iv);clearInterval(wd);setTimeout(function(){jobs.forEach(function(j){if(j.r.state!=="inactive")j.r.stop()});
+      setTimeout(function(){fail("The new sizes didn't finish saving. Press Publish again in the command center.")},20000)},150)};
+    /* watchdog: if the video stops moving for 20 s (window hidden, stuck), stop with a clear message */
+    var last=-1,still=0;
+    (ac?ac.resume():Promise.resolve()).then(function(){draw();jobs.forEach(function(j){j.r.start(1000)});return v.play()}).then(function(){
+      iv=setInterval(function(){draw();prepBar(v.currentTime/dur*100);prepNote("Making "+keys.length+" size"+(keys.length>1?"s":"")+"… "+Math.round(v.currentTime)+" / "+Math.round(dur)+" s (keep this window open and in front)")},1000/30);
+      wd=setInterval(function(){if(v.ended||done)return;if(v.currentTime!==last){last=v.currentTime;still=0;return}
+        if(v.paused)v.play().catch(function(){});if(++still>=20)fail("The video stopped playing while the sizes were made (was this window hidden?). Keep it open and in front, then press Publish again in the command center.")},1000);
+      if(v.requestVideoFrameCallback){var f=function(){draw();if(!v.ended&&!done)v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
+    }).catch(function(e){fail("The video couldn't play here: "+(e&&e.message||e)+". Press Publish again in the command center.")})};
+  v.src=src})}
+async function prepRun(){if(!PJ)return;var b=$("pryes");b.disabled=true;$("prno").disabled=false;
+  try{var blob=PJ.file,stamp=Date.now(),base=PJ.name.toLowerCase().replace(/\.[a-z0-9]+$/,"").replace(/[^a-z0-9._-]+/g,"-").slice(-50)||"post",orig=PJ.url;
+    if(!blob){var pre=URL0+"/storage/v1/object/public/"+BUCKET+"/";
+      if(orig.indexOf(pre)!==0){$("prst").className="ok";$("prst").textContent="Outside link: used as it is (not resized).";prepReply({ok:true,orig:orig,v:{},note:"outside link, not resized"});PJ=null;return}
+      prepNote("Reading the file…");var r=await fetch(orig);if(!r.ok)throw new Error("The uploaded file wasn't found (files are kept 14 days).");blob=await r.blob()}
+    var type=(blob.type||"").split(";")[0];if(TYPES.indexOf(type)<0)throw new Error("This file type isn't accepted. Use mp4, mov, webm, jpg, png or webp.");
+    if(blob.size>MAX)throw new Error("This file is "+(blob.size/1048576).toFixed(0)+" MB: the limit is 50 MB. Export it smaller (1080p, shorter).");
+    if(PJ.file)orig=await putFile(blob,stamp+"-"+(PJ.file.name||"file").toLowerCase().replace(/[^a-z0-9._-]+/g,"-").slice(-60),type,"Uploading the original…");
+    var img=/^image\//.test(type),dims;
+    if(img){var bm=await createImageBitmap(blob);dims=[bm.width,bm.height]}
+    else dims=await new Promise(function(res2,rej2){var v=document.createElement("video"),u=URL.createObjectURL(blob);v.preload="metadata";v.onloadedmetadata=function(){res2([v.videoWidth,v.videoHeight]);URL.revokeObjectURL(u)};v.onerror=function(){URL.revokeObjectURL(u);rej2(new Error("This video can't be read in the browser. Export it as MP4 (H.264)."))};v.src=u});
+    var out={},todo=PJ.aspects.filter(function(k){if(dims[0]&&dims[1]&&near(dims[0],dims[1],k)){out[k]=orig;return false}return true});
+    if(todo.length){var made=img?await resizeImage(blob,todo):await resizeVideo(blob,todo);
+      for(var i=0;i<todo.length;i++){var k=todo[i],m=made[todo[i]];if(!m||!m.size)throw new Error("Making the "+k.replace("x",":")+" size failed.");
+        if(m.size>MAX)throw new Error("The "+k.replace("x",":")+" version is over 50 MB: use a shorter video.");
+        out[k]=await putFile(m,stamp+"-"+k+"-"+base+(img?".jpg":".mp4"),img?"image/jpeg":"video/mp4","Uploading "+k.replace("x",":")+"…")}}
+    prepBar(100);$("prst").className="ok";$("prst").textContent="✓ Ready: "+(todo.length?todo.length+" size"+(todo.length>1?"s":"")+" made and uploaded":"no resizing needed")+". Back to the command center.";
+    prepReply({ok:true,orig:orig,v:out});PJ=null;list(false)}
+  catch(e){$("prst").className="err";$("prst").textContent=(e&&e.message)||String(e);b.disabled=false;prepReply({ok:false,error:(e&&e.message)||"failed"});PJ=null}}
+$("pryes").onclick=function(){prepRun()};
+$("prno").onclick=function(){prepReply({ok:false,cancel:true});$("prep").hidden=true;PJ=null};
 /* Discord: the channel is picked HERE (list read from the server by the bot), remembered in this browser */
 var DC=null,DCLIST=null;
 async function dcCall(q,body){var s=await sb.auth.getSession(),t=s&&s.data&&s.data.session&&s.data.session.access_token||token;
