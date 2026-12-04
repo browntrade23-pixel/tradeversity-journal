@@ -32,6 +32,7 @@ ul{list-style:none;padding:0;margin:0}li{display:flex;gap:8px;align-items:center
  <h1>Upload for social media</h1>
  <p class="mut">Admins only. The file gets a public link that Metricool downloads to post it; Telegram and Discord posts are confirmed here. Max 50 MB · mp4, mov, webm, jpg, png, webp. Files are deleted automatically after 14 days.</p>
  <div id="gate" class="card">Checking your admin login…</div>
+ <div id="cc" class="card" hidden style="border-color:rgba(95,194,141,.6)"><b id="cct">✓ Connected to your command center</b><p class="mut" id="ccs" style="margin:6px 0 0">Sending your post… keep this small window open, it closes by itself.</p></div>
  <div id="tg" class="card" hidden style="border-color:rgba(41,169,235,.6)">
   <b>✈️ Post on Telegram <span id="tgch"></span></b>
   <p class="mut" id="tgmedia" style="margin:6px 0"></p>
@@ -76,18 +77,26 @@ var BUCKET="social",MAX=52428800,KEEP_DAYS=14,TYPES=["video/mp4","video/quicktim
 var sb=window.supabase.createClient(URL0,KEY),$=function(id){return document.getElementById(id)},token=null,lastUrl="";
 /* the command center that opened this window gets the link back (only to claude.ai / claudeusercontent pages) */
 var opener=window.opener,openerOk=!!opener;
+/* opened by the command center (Publish): no upload page here, the post is sent by itself and the window closes */
+var CC=openerOk&&/[?&]from=cc(&|$)/.test(location.search);
+/* only the TRADEVERSITY command center may make this window post without a second click (any other page still needs the button) */
+var CC_HOME="https://f72a587c-e5f5-4dc4-8904-559ecb04ad27.frame.claudeusercontent.com";
+function ccNote(m,cls){if(!CC)return;$("cc").hidden=false;$("ccs").className=cls||"mut";$("ccs").textContent=m}
+function ccMaybeClose(){if(!CC||PJ||TG||DC)return;ccNote("✓ All sent. This window closes by itself.","ok");setTimeout(function(){try{window.close()}catch(x){}},2500)}
 function pub(path){return URL0+"/storage/v1/object/public/"+BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/")}
 function gate(html){$("gate").innerHTML=html;$("gate").hidden=false;$("up").hidden=true}
 async function start(){
   var s=await sb.auth.getSession(),ses=s&&s.data&&s.data.session;
-  if(!ses){if(openerOk){try{opener.postMessage({type:"tv-upload-failed",msg:"Log in to TRADEVERSITY as admin in this browser, then press Upload again."},"*")}catch(e){}}gate('You are not logged in here. <a class="btn" href="index.html" target="_blank" rel="noopener" style="margin-top:8px">Log in to TRADEVERSITY</a><p class="mut">Log in as admin (with your 6-digit code), then come back and reload this page.</p>');return}
+  if(!ses){if(openerOk){try{opener.postMessage({type:"tv-upload-failed",msg:"Log in to TRADEVERSITY as admin in the small window (with your 6-digit code), then press Publish again."},"*")}catch(e){}}gate('You are not logged in here. <a class="btn" href="index.html" target="_blank" rel="noopener" style="margin-top:8px">Log in to TRADEVERSITY</a><p class="mut">Log in as admin (with your 6-digit code), then come back and reload this page.</p>');return}
   var lv=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if(!lv.data||lv.data.currentLevel!=="aal2"){gate('Your 6-digit code is needed. Open the app, go to Admin and enter the code, then reload this page. <a class="btn" href="index.html#admin" target="_blank" rel="noopener" style="margin-top:8px">Open Admin</a>');return}
   var me=await sb.from("profiles").select("role").eq("id",ses.user.id).maybeSingle();
   if(!me.data||me.data.role!=="admin"){gate('Only TRADEVERSITY admins can upload here.');return}
-  token=ses.access_token;$("gate").hidden=true;$("up").hidden=false;list(true);
+  token=ses.access_token;$("gate").hidden=true;
+  if(CC){document.querySelector("h1").textContent="Sending your post";var ip=document.querySelector("main>p.mut");if(ip)ip.hidden=true;$("cc").hidden=false;list(true).then(function(){$("up").hidden=true})}
+  else{$("up").hidden=false;list(true)}
   /* a file chosen in the command center arrives here and uploads straight away */
-  if(openerOk){addEventListener("message",function(e){if(e.source!==opener)return;var d=e.data;if(d&&d.type==="tv-close"&&!PJ){$("prst").className="ok";$("prst").textContent="✓ Done. This window closes by itself.";setTimeout(function(){try{window.close()}catch(x){}},1500);return}if(d&&d.type==="tv-upload-file"&&d.file instanceof Blob)upload(d.file);
+  if(openerOk){addEventListener("message",function(e){if(e.source!==opener)return;var d=e.data;if(d&&d.type==="tv-close"&&!PJ){$("prst").className="ok";$("prst").textContent="✓ Done. This window closes by itself.";ccNote("✓ Done. This window closes by itself.","ok");setTimeout(function(){try{window.close()}catch(x){}},1500);return}if(d&&d.type==="tv-upload-file"&&d.file instanceof Blob)upload(d.file);
     /* a Telegram channel post from the command center: shown here first, posted only when the admin presses the button in THIS window */
     if(d&&d.type==="tv-tg-post"&&/^https:\/\/([a-z0-9-]+\.)*(claude\.ai|claudeusercontent\.com)$/.test(e.origin))tgShow(d,e.origin);
     if(d&&d.type==="tv-prepare"&&/^https:\/\/([a-z0-9-]+\.)*(claude\.ai|claudeusercontent\.com)$/.test(e.origin))prepShow(d,e.origin);
@@ -122,14 +131,15 @@ function tgShow(d,origin){var chat=String(d.chat||""),text=String(d.text||"").sl
   if(media&&media.indexOf(URL0+"/storage/v1/object/public/"+BUCKET+"/")!==0)media="";
   TG={chat:chat,text:text,media:media,origin:origin};$("tg").hidden=false;$("tgch").textContent=chat;$("tgst").textContent="";$("tgyes").disabled=false;
   $("tgmedia").textContent=media?"With: "+decodeURIComponent(media.split("/").pop()).replace(/^\d+-/,""):"Text only";$("tgtext").textContent=text||"(no text)";
-  window.focus();$("tg").scrollIntoView({block:"start"})}
+  window.focus();$("tg").scrollIntoView({block:"start"});
+  if(CC&&origin===CC_HOME){$("tgno").hidden=true;ccNote("Posting on Telegram "+chat+"…");$("tgyes").onclick()}}
 function tgReply(o){if(!TG)return;try{opener.postMessage(Object.assign({type:"tv-tg-done",chat:TG.chat,text:TG.text.slice(0,140),media:TG.media?1:0},o),TG.origin)}catch(e){}}
 $("tgno").onclick=function(){tgReply({ok:false,cancel:true});$("tg").hidden=true;TG=null};
 $("tgyes").onclick=async function(){if(!TG)return;var b=$("tgyes");b.disabled=true;$("tgst").className="mut";$("tgst").textContent=TG.media?"Sending the video to Telegram… (big videos take a minute)":"Sending…";
   try{var s=await sb.auth.getSession(),t=s&&s.data&&s.data.session&&s.data.session.access_token||token;
     var r=await fetch(URL0+"/functions/v1/tg-reminders?channel=post",{method:"POST",headers:{"Authorization":"Bearer "+t,"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify({chat:TG.chat,text:TG.text,media:TG.media})});
     var j=await r.json().catch(function(){return {ok:false,error:"HTTP "+r.status}});
-    if(j.ok){$("tgst").className="ok";$("tgst").textContent="✓ Posted on "+TG.chat+". You can close this window.";tgReply({ok:true});TG=null}
+    if(j.ok){$("tgst").className="ok";$("tgst").textContent="✓ Posted on "+TG.chat+".";tgReply({ok:true});TG=null;ccMaybeClose()}
     else{$("tgst").className="err";$("tgst").textContent=j.error||"Failed";b.disabled=false;tgReply({ok:false,error:j.error||"failed"})}}
   catch(e){$("tgst").className="err";$("tgst").textContent="Connection problem: "+(e.message||e);b.disabled=false;tgReply({ok:false,error:"connection problem"})}};
 /* ---------- Resize for each account (4 Dec 2026): the command center sends the file (or a link from the 'social' folder) and the sizes it needs.
@@ -236,13 +246,16 @@ async function dcShow(d,origin){var text=String(d.text||"").slice(0,6000),media=
   $("dcmedia").textContent=media?"With: "+decodeURIComponent(media.split("/").pop()).replace(/^\d+-/,"")+" (up to 10 MB it is uploaded; bigger files go as a link that plays in Discord)":"Text only";$("dctext").textContent=text||"(no text)";
   window.focus();$("dc").scrollIntoView({block:"start"});
   if(!DCLIST){$("dcyes").disabled=true;try{var j=await dcCall("channels");if(j.ok)DCLIST=j.channels;else{$("dcst").className="err";$("dcst").textContent=j.error||"Couldn't load the channels"}}catch(e){$("dcst").className="err";$("dcst").textContent="Connection problem: "+(e.message||e)}}
-  dcFill()}
+  dcFill();
+  if(CC&&origin===CC_HOME&&DC){var keep="";try{keep=localStorage.getItem("tv_dc_ch")||""}catch(e){}
+    if(keep&&DCLIST&&DCLIST.some(function(c){return c.id===keep})){$("dcno").hidden=true;ccNote("Posting on Discord…");$("dcyes").onclick()}
+    else ccNote("Discord: pick the channel once and press Post. Next time it posts there by itself.")}}
 function dcReply(o){if(!DC)return;try{opener.postMessage(Object.assign({type:"tv-dc-done",text:DC.text.slice(0,140),media:DC.media?1:0},o),DC.origin)}catch(e){}}
 $("dcno").onclick=function(){dcReply({ok:false,cancel:true});$("dc").hidden=true;DC=null};
 $("dcyes").onclick=async function(){if(!DC)return;var ch=$("dcch").value;if(!ch)return;var b=$("dcyes");b.disabled=true;$("dcst").className="mut";$("dcst").textContent=DC.media?"Sending to Discord… (big videos take a minute)":"Sending…";
   try{localStorage.setItem("tv_dc_ch",ch)}catch(e){}
   try{var j=await dcCall("post",{channel:ch,text:DC.text,media:DC.media});
-    if(j.ok){$("dcst").className="ok";$("dcst").innerHTML="✓ Posted in #"+esc(j.channel)+'. <a href="'+esc(j.url)+'" target="_blank" rel="noopener">Open it in Discord</a>. You can close this window.';dcReply({ok:true,channel:j.channel});DC=null}
+    if(j.ok){$("dcst").className="ok";$("dcst").innerHTML="✓ Posted in #"+esc(j.channel)+'. <a href="'+esc(j.url)+'" target="_blank" rel="noopener">Open it in Discord</a>.';dcReply({ok:true,channel:j.channel});DC=null;ccMaybeClose()}
     else{$("dcst").className="err";$("dcst").textContent=j.error||"Failed";b.disabled=false;dcReply({ok:false,error:j.error||"failed"})}}
   catch(e){$("dcst").className="err";$("dcst").textContent="Connection problem: "+(e.message||e);b.disabled=false;dcReply({ok:false,error:"connection problem"})}};
 $("file").onchange=function(){upload(this.files[0]);this.value=""};
