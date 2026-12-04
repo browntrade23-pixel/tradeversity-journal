@@ -30,7 +30,7 @@ ul{list-style:none;padding:0;margin:0}li{display:flex;gap:8px;align-items:center
 <body>
 <main>
  <h1>Upload for social media</h1>
- <p class="mut">Admins only. The file gets a public link that Metricool downloads to post it; Telegram posts are confirmed here. Max 50 MB · mp4, mov, webm, jpg, png, webp. Files are deleted automatically after 14 days.</p>
+ <p class="mut">Admins only. The file gets a public link that Metricool downloads to post it; Telegram and Discord posts are confirmed here. Max 50 MB · mp4, mov, webm, jpg, png, webp. Files are deleted automatically after 14 days.</p>
  <div id="gate" class="card">Checking your admin login…</div>
  <div id="tg" class="card" hidden style="border-color:rgba(41,169,235,.6)">
   <b>✈️ Post on Telegram <span id="tgch"></span></b>
@@ -38,6 +38,15 @@ ul{list-style:none;padding:0;margin:0}li{display:flex;gap:8px;align-items:center
   <div class="link" id="tgtext" style="white-space:pre-wrap;max-height:180px;overflow:auto"></div>
   <div class="row" style="margin-top:10px"><button class="btn pri" id="tgyes" type="button">Post now on Telegram</button><button class="btn" id="tgno" type="button">Cancel</button></div>
   <p class="mut" id="tgst"></p>
+ </div>
+ <div id="dc" class="card" hidden style="border-color:rgba(88,101,242,.7)">
+  <b>💬 Post on Discord · TRADEVERSITY server</b>
+  <label class="mut" style="display:block;margin:8px 0 4px">Channel</label>
+  <select id="dcch" style="width:100%;padding:9px;border-radius:10px;background:#0d0f16;color:#f5f7fa;border:1px solid rgba(255,255,255,.15)"><option value="">Loading channels…</option></select>
+  <p class="mut" id="dcmedia" style="margin:6px 0"></p>
+  <div class="link" id="dctext" style="white-space:pre-wrap;max-height:180px;overflow:auto"></div>
+  <div class="row" style="margin-top:10px"><button class="btn pri" id="dcyes" type="button" disabled>Post now on Discord</button><button class="btn" id="dcno" type="button">Cancel</button></div>
+  <p class="mut" id="dcst"></p>
  </div>
  <div id="up" hidden>
   <div class="card">
@@ -73,7 +82,8 @@ async function start(){
   /* a file chosen in the command center arrives here and uploads straight away */
   if(openerOk){addEventListener("message",function(e){if(e.source!==opener)return;var d=e.data;if(d&&d.type==="tv-upload-file"&&d.file instanceof Blob)upload(d.file);
     /* a Telegram channel post from the command center: shown here first, posted only when the admin presses the button in THIS window */
-    if(d&&d.type==="tv-tg-post"&&/^https:\/\/([a-z0-9-]+\.)*(claude\.ai|claudeusercontent\.com)$/.test(e.origin))tgShow(d,e.origin)});try{opener.postMessage({type:"tv-upload-ready"},"*")}catch(e){openerOk=false}}}
+    if(d&&d.type==="tv-tg-post"&&/^https:\/\/([a-z0-9-]+\.)*(claude\.ai|claudeusercontent\.com)$/.test(e.origin))tgShow(d,e.origin);
+    if(d&&d.type==="tv-dc-post"&&/^https:\/\/([a-z0-9-]+\.)*(claude\.ai|claudeusercontent\.com)$/.test(e.origin))dcShow(d,e.origin)});try{opener.postMessage({type:"tv-upload-ready"},"*")}catch(e){openerOk=false}}}
 async function list(clean){
   var r=await sb.storage.from(BUCKET).list("",{limit:100,sortBy:{column:"created_at",order:"desc"}});
   if(r.error){$("list").innerHTML='<li class="err">'+(String(r.error.message).indexOf("not found")>=0?"The upload folder isn't set up yet: run social_uploads_2026-11-27.sql in Supabase.":esc(r.error.message))+'</li>';return}
@@ -114,6 +124,31 @@ $("tgyes").onclick=async function(){if(!TG)return;var b=$("tgyes");b.disabled=tr
     if(j.ok){$("tgst").className="ok";$("tgst").textContent="✓ Posted on "+TG.chat+". You can close this window.";tgReply({ok:true});TG=null}
     else{$("tgst").className="err";$("tgst").textContent=j.error||"Failed";b.disabled=false;tgReply({ok:false,error:j.error||"failed"})}}
   catch(e){$("tgst").className="err";$("tgst").textContent="Connection problem: "+(e.message||e);b.disabled=false;tgReply({ok:false,error:"connection problem"})}};
+/* Discord: the channel is picked HERE (list read from the server by the bot), remembered in this browser */
+var DC=null,DCLIST=null;
+async function dcCall(q,body){var s=await sb.auth.getSession(),t=s&&s.data&&s.data.session&&s.data.session.access_token||token;
+  var r=await fetch(URL0+"/functions/v1/tg-reminders?discord="+q,{method:"POST",headers:{"Authorization":"Bearer "+t,"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+  return r.json().catch(function(){return {ok:false,error:"HTTP "+r.status}})}
+function dcFill(){var sel=$("dcch"),keep="";try{keep=localStorage.getItem("tv_dc_ch")||""}catch(e){}
+  if(!DCLIST){sel.innerHTML='<option value="">Could not load the channels</option>';$("dcyes").disabled=true;return}
+  var guess=DCLIST.find(function(c){return c.id===keep})||DCLIST.find(function(c){return /announce|annonce|news|update|brown/i.test(c.name)})||DCLIST[0];
+  sel.innerHTML=DCLIST.map(function(c){return '<option value="'+esc(c.id)+'"'+(guess&&c.id===guess.id?" selected":"")+'>#'+esc(c.name)+(c.cat?"  ·  "+esc(c.cat):"")+'</option>'}).join("");
+  $("dcyes").disabled=!DCLIST.length}
+async function dcShow(d,origin){var text=String(d.text||"").slice(0,6000),media=String(d.media||"");
+  if(media&&media.indexOf(URL0+"/storage/v1/object/public/"+BUCKET+"/")!==0)media="";
+  DC={text:text,media:media,origin:origin};$("dc").hidden=false;$("dcst").textContent="";
+  $("dcmedia").textContent=media?"With: "+decodeURIComponent(media.split("/").pop()).replace(/^\d+-/,"")+" (up to 10 MB it is uploaded; bigger files go as a link that plays in Discord)":"Text only";$("dctext").textContent=text||"(no text)";
+  window.focus();$("dc").scrollIntoView({block:"start"});
+  if(!DCLIST){$("dcyes").disabled=true;try{var j=await dcCall("channels");if(j.ok)DCLIST=j.channels;else{$("dcst").className="err";$("dcst").textContent=j.error||"Couldn't load the channels"}}catch(e){$("dcst").className="err";$("dcst").textContent="Connection problem: "+(e.message||e)}}
+  dcFill()}
+function dcReply(o){if(!DC)return;try{opener.postMessage(Object.assign({type:"tv-dc-done",text:DC.text.slice(0,140),media:DC.media?1:0},o),DC.origin)}catch(e){}}
+$("dcno").onclick=function(){dcReply({ok:false,cancel:true});$("dc").hidden=true;DC=null};
+$("dcyes").onclick=async function(){if(!DC)return;var ch=$("dcch").value;if(!ch)return;var b=$("dcyes");b.disabled=true;$("dcst").className="mut";$("dcst").textContent=DC.media?"Sending to Discord… (big videos take a minute)":"Sending…";
+  try{localStorage.setItem("tv_dc_ch",ch)}catch(e){}
+  try{var j=await dcCall("post",{channel:ch,text:DC.text,media:DC.media});
+    if(j.ok){$("dcst").className="ok";$("dcst").innerHTML="✓ Posted in #"+esc(j.channel)+'. <a href="'+esc(j.url)+'" target="_blank" rel="noopener">Open it in Discord</a>. You can close this window.';dcReply({ok:true,channel:j.channel});DC=null}
+    else{$("dcst").className="err";$("dcst").textContent=j.error||"Failed";b.disabled=false;dcReply({ok:false,error:j.error||"failed"})}}
+  catch(e){$("dcst").className="err";$("dcst").textContent="Connection problem: "+(e.message||e);b.disabled=false;dcReply({ok:false,error:"connection problem"})}};
 $("file").onchange=function(){upload(this.files[0]);this.value=""};
 var d=$("drop");["dragover","dragenter"].forEach(function(e){d.addEventListener(e,function(ev){ev.preventDefault();d.classList.add("on")})});
 ["dragleave","drop"].forEach(function(e){d.addEventListener(e,function(ev){ev.preventDefault();d.classList.remove("on")})});
