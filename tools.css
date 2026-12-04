@@ -88,5 +88,5 @@ footer{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color
 .firms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .firm{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--edge)}
 .firm b{display:block}.firm small{color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--pearl);color:var(--ink);padding:10px 16px;border-radius:999px;font-weight:650;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--tvnav,0px));transform:translateX(-50%);background:var(--pearl);color:var(--ink);padding:10px 16px;border-radius:999px;font-weight:650;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}

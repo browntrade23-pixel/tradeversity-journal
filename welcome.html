@@ -24,259 +24,190 @@
 <link rel="icon" href="brand/tdv-orb-192.png?v=6">
 <link rel="stylesheet" href="fonts/fonts.css?v=1">
 <style>
+/* Home page v2 (4 Dec 2026): one screen per idea, 6-card grid with a live phone preview, short answers, 3D only in the top section */
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--g:#f5b942;--g2:#ffd27a;--ind:#3a48e0;--ind2:#7c8bff;--tx:#f5f7fa;--mut:#a0a6b8;--bg:#030407}
+:root{--g:#f5b942;--g2:#ffd27a;--tx:#f5f7fa;--mut:#a0a6b8;--line:rgba(255,255,255,.1);--card:rgba(255,255,255,.035);--bg:#030407}
 html{scroll-behavior:smooth;background:var(--bg);overflow-x:hidden}
 body{font-family:Inter,system-ui,sans-serif;color:var(--tx);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 html[lang=ar] body{font-family:Cairo,Inter,sans-serif}
 a{color:inherit;text-decoration:none}
-.fsoc{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-bottom:10px}.fsoc a{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);transition:transform .15s,border-color .2s}.fsoc a:hover{transform:translateY(-2px);border-color:rgba(245,185,66,.6)}.fsoc svg{width:22px;height:22px}.fsoc a.all{width:auto;padding:0 14px;font-size:13px;font-weight:600;color:#ffd27a}
-#bg{position:fixed;inset:0;z-index:0;display:block;width:100%;height:100%}
-#fallback{position:fixed;inset:0;z-index:0;background:radial-gradient(700px 500px at 70% 30%,rgba(58,72,224,.35),transparent 70%),radial-gradient(600px 400px at 30% 80%,rgba(245,185,66,.18),transparent 70%),var(--bg)}
-.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(0,0,0,.7) 100%)}
 /* top bar */
-.nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:12px;padding:14px clamp(16px,4vw,44px);background:linear-gradient(180deg,rgba(3,4,7,.85),rgba(3,4,7,0));backdrop-filter:blur(2px)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px clamp(16px,4vw,44px);background:rgba(3,4,7,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.2px}
-.brand i{width:38px;height:38px;background:url(brand/tdv-orb-192.png?v=6) center/contain no-repeat;filter:drop-shadow(0 0 8px rgba(245,185,66,.35))}
-.brand small{display:block;font-size:9.5px;letter-spacing:3px;color:var(--g);font-weight:700}
-.brand small.byline{letter-spacing:.03em;font-size:9px;font-weight:400;color:rgba(232,235,245,.38);text-transform:none}.brand small.byline b{color:rgba(255,210,122,.6);font-weight:500}
+.brand i{width:36px;height:36px;flex:none;background:url(brand/tdv-orb-192.png?v=6) center/contain no-repeat}
+.brand small.byline{display:block;letter-spacing:.03em;font-size:9px;font-weight:400;color:rgba(232,235,245,.4)}.brand small.byline b{color:rgba(255,210,122,.6);font-weight:500}
 .sp{flex:1}
-.lang{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.lang{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .lang button{border:0;background:none;color:var(--mut);font:700 12px Inter,sans-serif;padding:6px 10px;border-radius:999px;cursor:pointer}
-.lang button.on{background:var(--ind);color:#fff}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:999px;font-weight:800;font-size:15px;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--tx);transition:transform .2s,box-shadow .2s,background .2s;white-space:nowrap}
-.btn:hover{transform:translateY(-2px);background:rgba(58,72,224,.25);border-color:rgba(124,139,255,.6)}
-.btn.pri{background:linear-gradient(180deg,var(--g2),var(--g));color:#1b1305;border:0;box-shadow:0 10px 34px -8px rgba(245,185,66,.7)}
-.btn.pri:hover{box-shadow:0 14px 44px -6px rgba(245,185,66,.9)}
+.lang button.on{background:rgba(255,255,255,.14);color:#fff}
+.lin{font-weight:700;font-size:14px;color:#dfe3ee;padding:8px 6px}.lin:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:999px;font-weight:800;font-size:15px;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--tx);transition:transform .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3)}
+.btn.pri{background:linear-gradient(180deg,var(--g2),var(--g));color:#1b1305;border:0;box-shadow:0 8px 26px -10px rgba(245,185,66,.7)}
+.btn.pri:hover{background:linear-gradient(180deg,#ffe09a,#f7c255)}
 .btn.sm{padding:9px 16px;font-size:13px}
-/* progress dots */
-.dots{position:fixed;right:clamp(10px,2vw,26px);top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:10px}
-html[dir=rtl] .dots{right:auto;left:clamp(10px,2vw,26px)}
-.dots a{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.22);transition:all .3s}
-.dots a.on{background:var(--g);box-shadow:0 0 12px var(--g);transform:scale(1.35)}
 /* sections */
-main{position:relative;z-index:5}
-section{min-height:100vh;display:flex;align-items:center;padding:110px clamp(18px,6vw,90px) 70px;position:relative}
-.wrap{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
-section.r .txt{grid-column:2}section.r .shot{grid-column:1;grid-row:1}
-.txt{max-width:560px;min-width:0}
-.txt h1,.txt h2,.txt .lead,.feats li{text-shadow:0 2px 16px rgba(3,4,7,.9),0 0 34px rgba(3,4,7,.85)}
-.txt h1 em,.txt h2 em{text-shadow:none;filter:drop-shadow(0 2px 10px rgba(3,4,7,.9))}
-.wrap>*{min-width:0}.strip{max-width:100%}
-.kick{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800;letter-spacing:4px;color:var(--g);text-transform:uppercase}
-.kick:before{content:"";width:26px;height:2px;background:var(--g);border-radius:2px}
+main{position:relative;z-index:2}
+section{position:relative;padding:88px clamp(18px,6vw,90px);max-width:1240px;margin:0 auto}
+.kick{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:3px;color:var(--mut);text-transform:uppercase}
+.kick:before{content:"";width:22px;height:2px;background:var(--g);border-radius:2px}
 html[lang=ar] .kick{letter-spacing:0;font-size:14px}
-h1,h2{font-weight:900;letter-spacing:-1.5px;line-height:1.02;margin:14px 0 16px}
-h1{font-size:clamp(44px,7.4vw,92px)}
-h2{font-size:clamp(34px,5vw,62px)}
+h1,h2{font-weight:900;letter-spacing:-1.5px;line-height:1.04;margin:12px 0 14px}
+h1{font-size:clamp(46px,7.4vw,92px)}
+h2{font-size:clamp(30px,4.2vw,50px)}
 html[lang=ar] h1,html[lang=ar] h2{letter-spacing:0;line-height:1.25}
 h1 em,h2 em{font-style:normal;background:linear-gradient(180deg,var(--g2),var(--g));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:clamp(16px,1.6vw,19px);line-height:1.6;color:#c9cede;max-width:520px}
-.feats{list-style:none;display:grid;gap:10px;margin:22px 0 0}
-.feats li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.45;color:#dfe3ee}
-.feats li b{color:#fff}
-.feats i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font-style:normal;font-size:15px;background:rgba(245,185,66,.12);border:1px solid rgba(245,185,66,.35)}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.stats3{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.stats3 div{padding:12px 16px;border-radius:14px;background:rgba(10,12,18,.55);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);min-width:120px}
-.stats3 b{display:block;font-size:26px;font-weight:900;color:var(--g)}
-.stats3 span{font-size:12.5px;color:var(--mut)}
-/* floating phone with a real screenshot */
-.shot{display:flex;justify-content:flex-end;perspective:1200px}
-section.r .shot{justify-content:flex-start}
-.phone{width:min(240px,70vw);aspect-ratio:390/844;border-radius:42px;padding:10px;background:linear-gradient(145deg,#3a3d4a,#101118 40%,#07080b);box-shadow:0 0 0 1.5px rgba(255,255,255,.14),0 40px 90px -20px rgba(245,185,66,.4),0 0 120px -10px rgba(58,72,224,.35);transform:rotateY(-14deg) rotateX(6deg);transition:transform .8s cubic-bezier(.2,.9,.3,1)}
-section.r .phone{transform:rotateY(14deg) rotateX(6deg)}
-.phone:hover{transform:rotateY(0) rotateX(0)}
-.phone div{width:100%;height:100%;border-radius:33px;background:#050608 top/100% auto no-repeat}
-.reveal{opacity:0;transform:translateY(40px);filter:blur(6px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.3,1),filter .9s ease}
-.in .reveal{opacity:1;transform:none;filter:none}
-#hero .reveal{opacity:1;filter:none;transform:none;animation:heroIn .8s cubic-bezier(.2,.9,.3,1) both}@keyframes heroIn{from{transform:translateY(22px)}to{transform:none}}
-.in .reveal:nth-child(2){transition-delay:.08s}.in .reveal:nth-child(3){transition-delay:.16s}.in .reveal:nth-child(4){transition-delay:.24s}.in .reveal:nth-child(5){transition-delay:.32s}
-/* hero */
-#hero .wrap{grid-template-columns:1fr}
-#hero .txt{max-width:760px}
-.scroll{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:11px;letter-spacing:4px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:8px}
-.scroll:after{content:"";width:1.5px;height:38px;background:linear-gradient(var(--g),transparent);animation:sc 1.8s ease-in-out infinite}
-@keyframes sc{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.lead{font-size:clamp(16px,1.6vw,19px);line-height:1.55;color:#c9cede;max-width:520px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.head{max-width:640px;margin-bottom:30px}
+.center{text-align:center;margin-left:auto;margin-right:auto}.center .kick{justify-content:center}.center .cta{justify-content:center}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.9,.3,1)}
+.in .reveal,.reveal.in{opacity:1;transform:none}
+/* hero: the only section with the 3D background */
+#hero{max-width:none;min-height:min(100vh,900px);display:flex;align-items:center;padding-top:110px;padding-bottom:70px;overflow:hidden}
+#hero .hin{position:relative;z-index:2;width:100%;max-width:1100px;margin:0 auto}#hero .txt{max-width:620px}
+#bg{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%}
+#hero:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(700px 500px at 72% 40%,rgba(58,72,224,.22),transparent 70%),linear-gradient(180deg,transparent 70%,var(--bg))}
+.stats{margin-top:22px;font-size:14px;color:var(--mut)}.stats b{color:#fff;font-weight:800}
+/* features: 6 cards + one phone that shows the chosen screen */
+.fgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:56px;align-items:center}
+.phone{width:min(270px,64vw);aspect-ratio:390/844;border-radius:40px;padding:9px;margin:0 auto;background:linear-gradient(145deg,#3a3d4a,#101118 40%,#07080b);box-shadow:0 0 0 1.5px rgba(255,255,255,.14),0 34px 80px -24px rgba(245,185,66,.35)}
+.phone div{width:100%;height:100%;border-radius:32px;background:#050608 top/100% auto no-repeat;transition:opacity .25s}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{display:flex;gap:12px;align-items:flex-start;text-align:start;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--tx);font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.card:hover{border-color:rgba(255,255,255,.25)}
+.card.on{border-color:rgba(245,185,66,.7);background:rgba(245,185,66,.07)}
+.card i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;font-style:normal;font-size:19px;background:rgba(255,255,255,.06)}
+.card b{display:block;font-size:15.5px;margin-bottom:3px}
+.card span{display:block;font-size:13.5px;line-height:1.4;color:var(--mut)}
+.hint{margin-top:14px;font-size:12.5px;color:#6f7590}
+/* mentorship */
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:50px;align-items:center}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;counter-reset:ms}
+.steps li{counter-increment:ms;padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.steps li:before{content:counter(ms);display:grid;place-items:center;width:32px;height:32px;margin-bottom:12px;border-radius:10px;font-weight:900;color:#1b1305;background:linear-gradient(180deg,var(--g2),var(--g))}
+.steps b{display:block;font-size:16px}.steps span{display:block;color:var(--mut);font-size:13.5px;line-height:1.45;margin-top:4px}
+.note{margin-top:16px;font-size:12.5px;line-height:1.55;color:#7d8399;max-width:520px}
 /* results strip */
-.strip{margin-top:26px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.strip .tr{display:flex;gap:12px;width:max-content;animation:mq 60s linear infinite}
+.strip{margin:24px 0 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.strip .tr{display:flex;gap:12px;width:max-content;animation:mq 70s linear infinite}
 html[dir=rtl] .strip .tr{animation-direction:reverse}
-.strip img{height:150px;border-radius:12px;border:1px solid rgba(245,185,66,.35);box-shadow:0 10px 30px -10px rgba(0,0,0,.9)}
+.strip img{height:140px;border-radius:12px;border:1px solid rgba(255,255,255,.14)}
 @keyframes mq{to{transform:translateX(-50%)}}
-#results .wrap,#join .wrap{grid-template-columns:minmax(0,1fr)}
-#results .txt{padding-top:200px}
-#results .txt,#join .txt{width:100%;max-width:900px;margin:0 auto;text-align:center}
-#results .kick,#join .kick{justify-content:center}
-#results .lead,#join .lead{margin:0 auto}
-#join .cta,#results .cta{justify-content:center}
-.foot{position:relative;z-index:5;text-align:center;padding:30px 20px 40px;color:#6b7891;font-size:13px}
+/* questions */
+.faq{max-width:760px;margin:0 auto;display:grid;gap:10px}
+.faq details{border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 18px;font-weight:700;font-size:15.5px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.07);color:var(--g2);font-size:18px;transition:transform .2s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq details p{padding:0 18px 16px;color:#c3c8d6;font-size:14.5px;line-height:1.55}
+.faq details p a{color:var(--g2);text-decoration:underline}
+/* join band */
+.band{border-radius:28px;padding:44px 24px;background:radial-gradient(600px 260px at 50% 0%,rgba(58,72,224,.22),transparent 70%),rgba(255,255,255,.03);border:1px solid var(--line)}
+/* footer */
+.fsoc{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-bottom:10px}.fsoc a{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line)}.fsoc a:hover{border-color:rgba(255,255,255,.3)}.fsoc svg{width:22px;height:22px}.fsoc a.all{width:auto;padding:0 14px;font-size:13px;font-weight:600;color:#ffd27a}
+.foot{position:relative;z-index:2;text-align:center;padding:30px 20px 40px;color:#6b7891;font-size:13px;border-top:1px solid rgba(255,255,255,.05)}
 .foot a{color:var(--mut);margin:0 8px}
 .ftools{margin-top:10px}.ftools a{margin:0 4px}
-/* mentorship card */
-.mcard{width:min(440px,100%);padding:22px;border-radius:24px;background:linear-gradient(160deg,rgba(20,24,40,.82),rgba(8,10,16,.88));border:1px solid rgba(245,185,66,.32);box-shadow:0 40px 90px -30px rgba(245,185,66,.35),0 0 0 1px rgba(255,255,255,.04) inset;backdrop-filter:blur(10px)}
-.mcard .mh{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.mcard .mh img{width:54px;height:54px;border-radius:50%;flex:none;box-shadow:0 0 22px rgba(124,139,255,.55)}
-.mcard .mh b{display:block;font-size:17px;font-weight:800}.mcard .mh small{color:var(--mut);font-size:12.5px}
-.msteps{list-style:none;display:grid;gap:10px;counter-reset:ms}
-.msteps li{counter-increment:ms;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
-.msteps li:before{content:counter(ms);display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-weight:900;color:#1b1305;background:linear-gradient(180deg,var(--g2),var(--g))}
-.msteps b{display:block;font-size:15px}.msteps span{display:block;color:#c9cede;font-size:13.5px;line-height:1.45;margin-top:2px}
-.mnote{margin-top:16px;font-size:12.5px;line-height:1.55;color:var(--mut);max-width:520px}
 /* phones */
 @media(max-width:860px){
-  section{min-height:auto;padding:96px 20px 60px;align-items:flex-end}
-  section:first-of-type{min-height:100vh}
-  .wrap{grid-template-columns:1fr;gap:26px}
-  section.r .txt,section.r .shot{grid-column:1;grid-row:auto}
-  .shot{order:2;justify-content:center!important}
-  .phone,section.r .phone{transform:rotateY(0) rotateX(4deg);width:min(260px,72vw)}
-  .dots{display:none}
-  .brand span{display:none}
-  .nav .btn.sm.hide-m{display:none}
-  .txt{padding-top:34vh}
-  #hero .txt{padding-top:30vh}
-  #results .txt,#join .txt{padding-top:30vh}
+  section{padding:56px 18px}
+  #hero{min-height:100svh;align-items:flex-end;padding-top:0;padding-bottom:calc(36px + var(--tvnav,0px))}
+  #hero .txt{padding-top:40svh}
+  .nav{padding:10px 14px;gap:8px}
+  .brand>span{display:none}
+  .lang button{padding:6px 8px;font-size:11.5px}
+  .fgrid,.mgrid{grid-template-columns:1fr;gap:26px}
+  .phone{width:min(220px,58vw)}
+  .cards{gap:10px}
+  .card{flex-direction:column;gap:8px;padding:14px}
+  .card i{width:34px;height:34px;font-size:17px}
+  .card b{font-size:14.5px}.card span{font-size:12.5px}
   .strip img{height:110px}
-  .txt h1,.txt h2,.txt .lead,.feats li{text-shadow:0 2px 14px rgba(3,4,7,.95),0 0 30px rgba(3,4,7,.9)}
-  .txt h1 em,.txt h2 em{text-shadow:none;filter:drop-shadow(0 2px 10px rgba(3,4,7,.9))}
+  h2{font-size:30px}
 }
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;filter:none;transition:none}.strip .tr{animation:none}.scroll:after{animation:none}}
+@media(max-width:360px){.lin{display:none}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.strip .tr{animation:none}}
 </style>
 </head>
 <body>
-<div id="fallback"></div>
-<canvas id="bg" aria-hidden="true"></canvas>
-<div class="vig"></div>
-
 <header class="nav">
   <a class="brand" href="#hero" aria-label="TRADEVERSITY home"><i></i><span>TRADEVERSITY<small class="byline">by <b>Brown Algo</b> · <b>ZN Trading</b></small></span></a>
   <div class="sp"></div>
   <div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="fr">FR</button><button data-l="ar">ع</button></div>
-  <a class="btn sm hide-m" href="index.html?auth=login" data-t="login">Log in</a>
+  <a class="lin" href="index.html?auth=login" data-t="login">Log in</a>
   <a class="btn sm pri" href="index.html?auth=signup" data-t="join">Join free</a>
 </header>
-<nav class="dots" aria-label="Sections"></nav>
 
 <main>
-<section id="hero" data-shape="city"><div class="wrap"><div class="txt">
+<section id="hero"><canvas id="bg" aria-hidden="true"></canvas><div class="hin"><div class="txt">
   <div class="kick reveal" data-t="hero_k">by Brown Algo · ZN Trading</div>
   <h1 class="reveal" data-t="hero_h"><em>TRADEVERSITY</em></h1>
-  <p class="lead reveal" data-t="hero_p">The trading journal built for prop firm traders. Journal every trade, know your real numbers, never break a rule, and get funded.</p>
-  <div class="cta reveal"><a class="btn pri" href="index.html?auth=signup" data-t="join2">Join free</a><a class="btn" href="#mentorship" data-t="m_go">🎓 The Mentorship</a><a class="btn" href="index.html?auth=login" data-t="login">Log in</a></div>
-  <div class="stats3 reveal"><div><b data-t="yrs_n">~7</b><span data-t="yrs">years in the markets</span></div><div><b>350+</b><span data-t="stu">students</span></div><div><b>3</b><span data-t="langs">languages · EN FR AR</span></div></div>
-</div></div><div class="scroll" data-t="scroll">SCROLL</div></section>
+  <p class="lead reveal" data-t="hero_p2">The trading journal and mentorship for prop firm traders.</p>
+  <div class="cta reveal"><a class="btn pri" href="index.html?auth=signup" data-t="join2">Join free</a><a class="btn" href="#mentorship" data-t="m_go">🎓 The Mentorship</a></div>
+  <p class="stats reveal" data-t="stats"><b>~7</b> years in the markets · <b>350+</b> students · <b>EN FR AR</b></p>
+</div></div></section>
 
-<section id="mentorship" data-shape="trophy"><div class="wrap"><div class="txt">
-  <div class="kick reveal" data-t="m_k">TRADEVERSITY Mentorship</div>
-  <h2 class="reveal" data-t="m_h">Learn the system. <em>Trade it with discipline.</em></h2>
-  <p class="lead reveal" data-t="m_p">The Tradeversity mentorship by Brown Algo and ZN Trading: one precise scalping system on futures, a clear daily bias, a written plan, strict risk and an honest journal, taught step by step.</p>
-  <ul class="feats reveal">
-    <li><i>🎯</i><span data-t="m_1">A precise scalping system, explained step by step</span></li>
-    <li><i>🧭</i><span data-t="m_2">A daily bias and a written plan before every session</span></li>
-    <li><i>📝</i><span data-t="m_3">Assignments reviewed by your mentor, with feedback</span></li>
-    <li><i>🛡️</i><span data-t="m_4">Lessons in the Cerebra by TDV app on PC and Android, with protected videos</span></li>
-    <li><i>📒</i><span data-t="m_5">The TRADEVERSITY trading journal to track every trade</span></li>
-  </ul>
-  <div class="cta reveal"><a class="btn pri" href="support.html?topic=course#form" data-t="m_ask">Ask about the Mentorship</a><a class="btn" href="#results" data-t="m_res">See student results</a></div>
-  <p class="mnote reveal" data-t="m_note">PC (Windows) and Android only for now, not iPhone or iPad. Trading is risky: this is education, not financial advice, and results are never guaranteed.</p>
+<section id="features"><div class="fgrid">
+  <div class="reveal"><div class="phone"><div id="screen" role="img" aria-label="App screen"></div></div></div>
+  <div>
+    <div class="head"><div class="kick reveal" data-t="feat_k">Trading journal</div><h2 class="reveal" data-t="feat_h">Everything in <em>one place.</em></h2></div>
+    <div class="cards reveal" role="tablist">
+      <button class="card on" type="button" role="tab" data-img="landing/trade.webp"><i>📒</i><div><b data-t="c1t">Journal</b><span data-t="c1d">Log a trade in seconds, with your chart.</span></div></button>
+      <button class="card" type="button" role="tab" data-img="landing/stats.webp"><i>📊</i><div><b data-t="c2t">Statistics</b><span data-t="c2d">Win rate, P&amp;L calendar and streaks, calculated.</span></div></button>
+      <button class="card" type="button" role="tab" data-img="landing/rules-auto.webp"><i>🛡️</i><div><b data-t="c3t">Prop firm rules</b><span data-t="c3d">Pick your firm: the limits fill in.</span></div></button>
+      <button class="card" type="button" role="tab" data-img="landing/propfirms.webp"><i>🏢</i><div><b data-t="c4t">45 prop firms</b><span data-t="c4d">Hidden rules, prices, Algeria-friendly.</span></div></button>
+      <button class="card" type="button" role="tab" data-img="landing/news.webp"><i>⏰</i><div><b data-t="c5t">News alerts</b><span data-t="c5d">Countdown and Telegram alert before the news.</span></div></button>
+      <button class="card" type="button" role="tab" data-img="landing/risk.webp"><i>🧮</i><div><b data-t="c6t">Risk tools</b><span data-t="c6d">The right size for every trade.</span></div></button>
+    </div>
+    <p class="hint reveal" data-t="feat_tap">Tap a card to see the screen.</p>
   </div>
-  <div class="shot reveal"><div class="mcard">
-    <div class="mh"><img src="brand/cerebra-orb-384.png" alt="" width="54" height="54" loading="lazy"><div><b data-t="mc_t">How the mentorship works</b><small data-t="mc_s">by Brown Algo · ZN Trading</small></div></div>
-    <ol class="msteps">
-      <li><div><b data-t="mc_1">Learn</b><span data-t="mc_1d">Lessons step by step in Cerebra by TDV</span></div></li>
-      <li><div><b data-t="mc_2">Plan</b><span data-t="mc_2d">Daily bias, key levels and your max loss, written before you trade</span></div></li>
-      <li><div><b data-t="mc_3">Trade</b><span data-t="mc_3d">The system with strict risk and your prop firm rules</span></div></li>
-      <li><div><b data-t="mc_4">Review</b><span data-t="mc_4d">Your journal, assignments and your mentor's feedback</span></div></li>
-    </ol></div></div></div></section>
+</div></section>
 
-<section id="journal" class="r" data-shape="book"><div class="wrap"><div class="txt">
-  <div class="kick reveal" data-t="j_k">Trading journal</div>
-  <h2 class="reveal" data-t="j_h">Every trade. <em>In your pocket.</em></h2>
-  <p class="lead reveal" data-t="j_p">Log a trade in seconds: P&amp;L, commissions of your prop firm, emotions, rating and your chart screenshot.</p>
-  <ul class="feats reveal">
-    <li><i>📸</i><span data-t="j_1">Chart screenshots and notes on every trade</span></li>
-    <li><i>💸</i><span data-t="j_2">Commissions of your prop firm calculated, or "already included"</span></li>
-    <li><i>✎</i><span data-t="j_3">Edit any trade, anytime · no-trade days count as $0</span></li>
-    <li><i>📏</i><span data-t="j_4">Contracts for futures, lot size for CFD and personal accounts</span></li>
-  </ul></div>
-  <div class="shot reveal"><div class="phone"><div data-bg="landing/trade.webp"></div></div></div></div></section>
+<section id="mentorship"><div class="mgrid">
+  <div>
+    <div class="kick reveal" data-t="m_k">TRADEVERSITY Mentorship</div>
+    <h2 class="reveal" data-t="m_h">Learn the system. <em>Trade it with discipline.</em></h2>
+    <div class="cta reveal"><a class="btn pri" href="support.html?topic=course#form" data-t="m_ask">Ask about the Mentorship</a></div>
+    <p class="note reveal" data-t="m_note">PC (Windows) and Android only for now, not iPhone or iPad. Trading is risky: this is education, not financial advice, and results are never guaranteed.</p>
+  </div>
+  <ol class="steps reveal">
+    <li><b data-t="mc_1">Learn</b><span data-t="mc_1d">Lessons step by step in Cerebra by TDV</span></li>
+    <li><b data-t="mc_2">Plan</b><span data-t="mc_2d">Daily bias, key levels and your max loss, written before you trade</span></li>
+    <li><b data-t="mc_3">Trade</b><span data-t="mc_3d">The system with strict risk and your prop firm rules</span></li>
+    <li><b data-t="mc_4">Review</b><span data-t="mc_4d">Your journal, assignments and your mentor's feedback</span></li>
+  </ol>
+</div></section>
 
-<section id="stats" data-shape="heatmap"><div class="wrap"><div class="txt">
-  <div class="kick reveal" data-t="s_k">Statistics</div>
-  <h2 class="reveal" data-t="s_h">Know your <em>real numbers.</em></h2>
-  <p class="lead reveal" data-t="s_p">Your P&amp;L calendar, win rate, profit factor, expectancy, streaks, best and worst day. All calculated for you.</p>
-  <ul class="feats reveal">
-    <li><i>📂</i><span data-t="s_1">Import the CSV of any prop firm: Tradovate, NinjaTrader, MT5</span></li>
-    <li><i>🏢</i><span data-t="s_2">Prop firm, platform and commissions detected</span></li>
-    <li><i>📅</i><span data-t="s_3">Green and red days at a glance on the calendar</span></li>
-    <li><i>🔗</i><span data-t="s_4">Share your results with a link or a QR code, view only</span></li>
-  </ul></div>
-  <div class="shot reveal"><div class="phone"><div data-bg="landing/stats.webp"></div></div></div></div></section>
-
-<section id="rules" class="r" data-shape="shield"><div class="wrap"><div class="txt">
-  <div class="kick reveal" data-t="r_k">Prop firm rules</div>
-  <h2 class="reveal" data-t="r_h">Pick your firm. <em>The rules fill in.</em></h2>
-  <p class="lead reveal" data-t="r_p">Choose futures or CFD, your prop firm, plan and size. Profit target, daily loss and max drawdown appear by themselves.</p>
-  <ul class="feats reveal">
-    <li><i>📉</i><span data-t="r_1">Trailing or end-of-day drawdown set automatically</span></li>
-    <li><i>🎓</i><span data-t="r_2">Evaluation or Funded: the right rules for each</span></li>
-    <li><i>🎯</i><span data-t="r_3">Live meters: profit target, daily loss limit, max drawdown</span></li>
-    <li><i>⚠️</i><span data-t="r_4">Telegram alert at 80% and 100% of your daily loss</span></li>
-  </ul></div>
-  <div class="shot reveal"><div class="phone"><div data-bg="landing/rules-auto.webp"></div></div></div></div></section>
-
-<section id="firms" data-shape="orbit"><div class="wrap"><div class="txt">
-  <div class="kick reveal" data-t="f_k">Prop firm tracker</div>
-  <h2 class="reveal" data-t="f_h">45 prop firms. <em>No secrets.</em></h2>
-  <p class="lead reveal" data-t="f_p">Rules and hidden rules of every futures and CFD prop firm, prices for every size, payouts and Algeria availability.</p>
-  <ul class="feats reveal">
-    <li><i>🕵️</i><span data-t="f_1">Hidden rules exposed before you buy</span></li>
-    <li><i>🇩🇿</i><span data-t="f_2">Which firms accept traders from Algeria</span></li>
-    <li><i>🏷️</i><span data-t="f_3">Discounts up to <b>-89%</b> with code <b>BROWN23</b></span></li>
-    <li><i>🔄</i><span data-t="f_4">Updated twice a month</span></li>
-  </ul></div>
-  <div class="shot reveal"><div class="phone"><div data-bg="landing/propfirms.webp"></div></div></div></div></section>
-
-<section id="news" class="r" data-shape="wave"><div class="wrap"><div class="txt">
-  <div class="kick reveal" data-t="n_k">News alerts</div>
-  <h2 class="reveal" data-t="n_h">Red news? <em>You know first.</em></h2>
-  <p class="lead reveal" data-t="n_p">Every red and orange folder USD news with a countdown in New York and Algeria time, and what each news means.</p>
-  <ul class="feats reveal">
-    <li><i>⏰</i><span data-t="n_1">Telegram alert 5 minutes before red news</span></li>
-    <li><i>📖</i><span data-t="n_2">What it is and how it usually moves the market</span></li>
-    <li><i>🔔</i><span data-t="n_3">Notifications: today's news, journal and plan reminders</span></li>
-    <li><i>🌍</i><span data-t="n_4">In English, Français and العربية</span></li>
-  </ul></div>
-  <div class="shot reveal"><div class="phone"><div data-bg="landing/news.webp"></div></div></div></div></section>
-
-<section id="tools" data-shape="balance"><div class="wrap"><div class="txt">
-  <div class="kick reveal" data-t="t_k">Trading tools</div>
-  <h2 class="reveal" data-t="t_h">Size every trade <em>right.</em></h2>
-  <p class="lead reveal" data-t="t_p">Contracts or lots for your stop, on futures or CFD. Know if you pass the consistency rule before you trade.</p>
-  <ul class="feats reveal">
-    <li><i>🧮</i><span data-t="t_1">Risk calculator: NQ, ES, YM, GC, gold, forex, indices, BTC</span></li>
-    <li><i>⚖️</i><span data-t="t_2">Consistency rule calculator, filled from your journal</span></li>
-    <li><i>🗓️</i><span data-t="t_3">Tomorrow's plan: bias, key levels, max loss</span></li>
-    <li><i>📈</i><span data-t="t_4">Free ICT indicator for TradingView</span></li>
-  </ul></div>
-  <div class="shot reveal"><div class="phone"><div data-bg="landing/risk.webp"></div></div></div></div></section>
-
-<section id="results" data-shape="trophy"><div class="wrap"><div class="txt">
+<section id="results"><div class="head center">
   <div class="kick reveal" data-t="a_k">About us</div>
   <h2 class="reveal" data-t="a_h">Real students. <em>Real results.</em></h2>
-  <p class="lead reveal" data-t="a_p">A trading mentorship founded by Brown Algo and ZNtrading: a precise scalping system, a clear daily bias, a written plan, strict risk and an honest journal.</p>
+</div>
   <div class="strip reveal"><div class="tr" id="strip"></div></div>
-  <div class="cta reveal"><a class="btn" href="https://t.me/tradeversity_feedbackresult" target="_blank" rel="noopener" data-t="res_btn">See all results on Telegram</a></div>
-</div></div></section>
+  <div class="cta reveal" style="justify-content:center"><a class="btn" href="https://t.me/tradeversity_feedbackresult" target="_blank" rel="noopener" data-t="res_btn">See all results on Telegram</a></div>
+</section>
 
-<section id="join" data-shape="helix"><div class="wrap"><div class="txt">
+<section id="faq"><div class="head center">
+  <div class="kick reveal" data-t="faq_k">Questions</div>
+  <h2 class="reveal" data-t="faq_h">Quick <em>answers.</em></h2>
+</div>
+<div class="faq reveal">
+  <details><summary data-t="q1">Is the journal free?</summary><p data-t="a1">Yes, for Tradeversity students. Create your account, verify your email and Telegram, and get access.</p></details>
+  <details><summary data-t="q2">How do I join the Mentorship?</summary><p data-t="a2">Send a message from the <a href="support.html?topic=course#form">help center</a>: the support team answers you with all the details.</p></details>
+  <details><summary data-t="q3">Which prop firms are covered?</summary><p data-t="a3">45 futures and CFD prop firms, updated twice a month. Import your trades from Tradovate, NinjaTrader or MT5.</p></details>
+  <details><summary data-t="q4">Which devices work?</summary><p data-t="a4">The journal works in any browser on phone and PC, and installs like an app. The Mentorship lessons: PC (Windows) and Android only for now.</p></details>
+  <details><summary data-t="q5">Is this financial advice?</summary><p data-t="a5">No. Trading is risky: this is education, results are never guaranteed and you can lose money.</p></details>
+</div></section>
+
+<section id="join"><div class="band center">
   <div class="kick reveal" data-t="z_k">Start today</div>
   <h2 class="reveal" data-t="z_h">Journal. Plan. <em>Get funded.</em></h2>
-  <p class="lead reveal" data-t="z_p">Free for Tradeversity students. Create your account, verify your email and Telegram, and get access.</p>
-  <div class="cta reveal"><a class="btn pri" href="index.html?auth=signup" data-t="join2">Join free</a><a class="btn" href="index.html?auth=login" data-t="login">Log in</a></div>
-</div></div></section>
+  <p class="lead reveal center" data-t="z_p">Free for Tradeversity students. Create your account, verify your email and Telegram, and get access.</p>
+  <div class="cta reveal"><a class="btn pri" href="index.html?auth=signup" data-t="join2">Join free</a></div>
+</div></section>
 </main>
+
 <footer class="foot"><nav class="fsoc" aria-label="Social media"><a href="https://youtube.com/@browndzcircletrader" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#ff0033"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg></a><a href="https://www.instagram.com/brown_algo" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="#e1306c" stroke="none"/></svg></a><a href="https://www.tiktok.com/@brown_algo.ar" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path fill="#fff" d="M15.3 2.5c.4 2.6 2 4.3 4.6 4.5v3.3a7.8 7.8 0 0 1-4.6-1.5v6.6a5.9 5.9 0 1 1-5.9-5.9l.9.1v3.4a2.6 2.6 0 1 0 1.7 2.4V2.5z"/></svg></a><a href="https://kick.com/brown_algo_trader" target="_blank" rel="noopener" aria-label="Kick"><svg viewBox="0 0 24 24"><path fill="#53fc18" d="M3 3h6v5h2V6h2V4h2V3h6v6h-2v2h-2v2h2v2h2v6h-6v-1h-2v-2h-2v-2H9v5H3z"/></svg></a><a href="https://x.com/BrownTrade2" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path fill="#fff" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://t.me/brown_algo" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24"><path fill="#29a9eb" d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.2-8.3c.4-.4-.1-.6-.6-.2L6.2 13l-4.9-1.5c-1-.3-1.1-1 .2-1.6L20.6 2.9c.9-.3 1.6.2 1.3 1.4z"/></svg></a><a href="https://discord.gg/4GmSAwuBZ" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865F2" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a><a href="links.html" class="all">All links ›</a></nav><div>© <span id="yr"></span> Tradeversity · <span data-t="founder">Founder</span> · BROWN ALGO · <a href="support.html" style="text-decoration:underline">Help</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="terms.html" style="text-decoration:underline">Terms</a></div><div class="ftools"><span data-t="ft_h">Free tools:</span> <a href="risk-calculator.html" data-t="ft_1">Risk calculator</a> · <a href="consistency-rule.html" data-t="ft_2">Consistency rule calculator</a> · <a href="prop-firm-coupons.html" data-t="ft_3">Prop firm coupon codes</a></div></footer>
 
 <script>
@@ -302,8 +233,30 @@ n_k:"تنبيهات الأخبار",n_h:"خبر أحمر؟ <em>تعرف أولا
 t_k:"أدوات التداول",t_h:"الحجم الصحيح <em>لكل صفقة.</em>",t_p:"عقود أو لوتات حسب وقف الخسارة، للعقود الآجلة أو CFD. اعرف إن كنت تجتاز قاعدة الاتساق قبل أن تتداول.",t_1:"حاسبة المخاطرة: NQ وES وYM وGC، الذهب، الفوركس، المؤشرات، BTC",t_2:"حاسبة قاعدة الاتساق، تُملأ من يومياتك",t_3:"خطة الغد: الاتجاه، المستويات المهمة، أقصى خسارة",t_4:"مؤشر ICT مجاني على TradingView",
 a_k:"من نحن",a_h:"طلاب حقيقيون. <em>نتائج حقيقية.</em>",a_p:"برنامج تدريب على التداول أسسه Brown Algo وZNtrading: نظام سكالبينغ دقيق، اتجاه يومي واضح، خطة مكتوبة، مخاطرة صارمة ويوميات صادقة.",res_btn:"شاهد كل النتائج على تيليغرام",
 z_k:"ابدأ اليوم",z_h:"يوميات. خطة. <em>تمويل.</em>",z_p:"مجاني لطلاب Tradeversity. أنشئ حسابك، تحقق من بريدك وتيليغرام، واحصل على الوصول.",founder:"المؤسس",ft_h:"أدوات مجانية:",ft_1:"حاسبة المخاطرة",ft_2:"حاسبة قاعدة الثبات",ft_3:"أكواد خصم شركات التمويل"}};
+/* new short texts of the v2 home page (4 Dec 2026) */
+const T2={
+fr:{hero_p2:"Le journal de trading et le mentorat pour les traders de prop firms.",stats:"<b>~7</b> ans sur les marchés · <b>350+</b> étudiants · <b>EN FR AR</b>",
+feat_k:"Journal de trading",feat_h:"Tout au <em>même endroit.</em>",feat_tap:"Touchez une carte pour voir l'écran.",
+c1t:"Journal",c1d:"Un trade noté en secondes, avec le graphique.",c2t:"Statistiques",c2d:"Win rate, calendrier P&amp;L et séries, calculés.",c3t:"Règles des prop firms",c3d:"Choisissez votre firme : les limites se remplissent.",
+c4t:"45 prop firms",c4d:"Règles cachées, prix, accès depuis l'Algérie.",c5t:"Alertes news",c5d:"Compte à rebours et alerte Telegram avant la news.",c6t:"Outils de risque",c6d:"La bonne taille pour chaque trade.",
+faq_k:"Questions",faq_h:"Réponses <em>rapides.</em>",
+q1:"Le journal est-il gratuit ?",a1:"Oui, pour les étudiants Tradeversity. Créez votre compte, vérifiez votre e-mail et Telegram, et obtenez l'accès.",
+q2:"Comment rejoindre le Mentorat ?",a2:"Envoyez un message depuis le <a href=\"support.html?topic=course#form\">centre d'aide</a> : l'équipe support vous répond avec tous les détails.",
+q3:"Quelles prop firms sont couvertes ?",a3:"45 prop firms futures et CFD, mises à jour deux fois par mois. Importez vos trades depuis Tradovate, NinjaTrader ou MT5.",
+q4:"Sur quels appareils ?",a4:"Le journal marche dans tout navigateur sur téléphone et PC, et s'installe comme une application. Les leçons du Mentorat : PC (Windows) et Android uniquement pour l'instant.",
+q5:"Est-ce un conseil financier ?",a5:"Non. Le trading est risqué : c'est de la formation, les résultats ne sont jamais garantis et vous pouvez perdre de l'argent."},
+ar:{hero_p2:"يوميات التداول والبرنامج التدريبي لمتداولي شركات التمويل.",stats:"<b>~7</b> سنوات في الأسواق · <b>350+</b> طالب · <b>EN FR AR</b>",
+feat_k:"يوميات التداول",feat_h:"كل شيء <em>في مكان واحد.</em>",feat_tap:"اضغط على بطاقة لرؤية الشاشة.",
+c1t:"اليوميات",c1d:"سجّل صفقة في ثوانٍ مع صورة الشارت.",c2t:"الإحصائيات",c2d:"نسبة النجاح وتقويم الأرباح والسلاسل، محسوبة لك.",c3t:"قواعد شركات التمويل",c3d:"اختر شركتك: الحدود تُملأ وحدها.",
+c4t:"45 شركة تمويل",c4d:"القواعد الخفية والأسعار والتوفر في الجزائر.",c5t:"تنبيهات الأخبار",c5d:"عدّ تنازلي وتنبيه تيليغرام قبل الخبر.",c6t:"أدوات المخاطرة",c6d:"الحجم الصحيح لكل صفقة.",
+faq_k:"أسئلة",faq_h:"إجابات <em>سريعة.</em>",
+q1:"هل اليوميات مجانية؟",a1:"نعم، لطلاب Tradeversity. أنشئ حسابك، تحقق من بريدك وتيليغرام، واحصل على الوصول.",
+q2:"كيف أنضم إلى البرنامج التدريبي؟",a2:"أرسل رسالة من <a href=\"support.html?topic=course#form\">مركز المساعدة</a>: فريق الدعم يرد عليك بكل التفاصيل.",
+q3:"ما هي شركات التمويل المشمولة؟",a3:"45 شركة تمويل للعقود الآجلة وCFD، تُحدَّث مرتين في الشهر. استورد صفقاتك من Tradovate أو NinjaTrader أو MT5.",
+q4:"ما الأجهزة المدعومة؟",a4:"اليوميات تعمل في أي متصفح على الهاتف والكمبيوتر وتُثبَّت كتطبيق. دروس البرنامج التدريبي: الكمبيوتر (Windows) وأندرويد فقط حالياً.",
+q5:"هل هذه نصيحة مالية؟",a5:"لا. التداول محفوف بالمخاطر: هذا تعليم فقط، والنتائج غير مضمونة أبداً وقد تخسر أموالك."}};
 const EN={};document.querySelectorAll("[data-t]").forEach(e=>EN[e.dataset.t]=e.innerHTML);
-function setLang(l){if(!["en","fr","ar"].includes(l))l="en";const d=l==="en"?EN:Object.assign({},EN,T[l]);
+function setLang(l){if(!["en","fr","ar"].includes(l))l="en";const d=l==="en"?EN:Object.assign({},EN,T[l],T2[l]);
   document.querySelectorAll("[data-t]").forEach(e=>{const v=d[e.dataset.t];if(v!=null)e.innerHTML=v});
   document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
   document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
@@ -313,89 +266,53 @@ setLang((()=>{try{const v=localStorage.getItem("tvj_lang");if(v)return v}catch(e
 document.getElementById("yr").textContent=new Date().getFullYear();
 /* results strip (student certificates and payouts) */
 const RES=["09","48","01","08","50","36","12","51","20","02","55","10","24","38","14","19","49","03","16","41"];
-const imgs=RES.map(n=>`<img src="results/thumbs/result-${n}.jpg" alt="Student result" loading="lazy">`).join("");document.getElementById("strip").innerHTML=imgs+imgs;
-/* section dots + reveal on scroll */
-const secs=[...document.querySelectorAll("main section")];
-document.querySelector(".dots").innerHTML=secs.map(s=>`<a href="#${s.id}" aria-label="${s.id}"></a>`).join("");
-const dots=[...document.querySelectorAll(".dots a")];
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");e.target.querySelectorAll("[data-bg]").forEach(b=>{b.style.backgroundImage="url("+b.dataset.bg+")";b.removeAttribute("data-bg")});dots.forEach((d,i)=>d.classList.toggle("on",secs[i]===e.target))}}),{threshold:.35});
-secs.forEach(s=>io.observe(s));
-const pre=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll("[data-bg]").forEach(b=>{b.style.backgroundImage="url("+b.dataset.bg+")";b.removeAttribute("data-bg")});pre.unobserve(e.target)}}),{rootMargin:"600px 0px"});
-secs.forEach(s=>pre.observe(s));
+const imgs=RES.map(n=>`<img src="results/thumbs/result-${n}.jpg" alt="Student result" loading="lazy" height="140">`).join("");document.getElementById("strip").innerHTML=imgs+imgs;
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll("main section").forEach(s=>io.observe(s));
+/* features: one phone, the card you tap chooses the screen; turns by itself every 5 s until you tap */
+(function(){const cards=[...document.querySelectorAll(".card")],scr=document.getElementById("screen");let cur=0,auto=!matchMedia("(prefers-reduced-motion: reduce)").matches,vis=false,loaded=false;
+  const pick=i=>{cur=i;cards.forEach((c,k)=>{c.classList.toggle("on",k===i);c.setAttribute("aria-selected",k===i)});scr.style.opacity=0;setTimeout(()=>{scr.style.backgroundImage="url("+cards[i].dataset.img+")";scr.style.opacity=1},180)};
+  cards.forEach((c,i)=>c.onclick=()=>{auto=false;pick(i)});
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!loaded){loaded=true;pick(0);cards.forEach(c=>{const im=new Image();im.src=c.dataset.img})}},{rootMargin:"300px 0px"}).observe(document.getElementById("features"));
+  setInterval(()=>{if(auto&&vis&&!document.hidden)pick((cur+1)%cards.length)},5000)})();
 </script>
 
-<!-- 3D particles: one shape per section, morphing as you scroll -->
+<!-- 3D candle city: only in the top section, drawn once (no morphing), lighter on phones, stops when you scroll past -->
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module">
 await new Promise(r=>{const go=()=>("requestIdleCallback" in window?requestIdleCallback(r,{timeout:1500}):setTimeout(r,200));document.readyState==="complete"?go():addEventListener("load",go,{once:true})});
 const THREE=await import("three");
 const {buildShapes}=await import("./trade3d-shapes.js?v=3");
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const canvas=document.getElementById("bg");
-let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true,powerPreference:"high-performance"})}catch(e){canvas.remove();throw e}
+const canvas=document.getElementById("bg"),hero=document.getElementById("hero");
+let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true,powerPreference:"low-power"})}catch(e){canvas.remove();throw e}
 const small=innerWidth<860;
-const N=small?9000:15000;
-renderer.setPixelRatio(Math.min(devicePixelRatio,small?1.5:1.75));
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(55,1,.1,100);camera.position.set(0,0,8.5);
-const rnd=(a=1)=>(Math.random()*2-1)*a;
-const S=buildShapes(THREE,N);   /* TradingView-style chart scenes: candles, levels, P&L bars, position tool... */
-/* points */
-const geo=new THREE.BufferGeometry(),pos=new Float32Array(N*3),col=new Float32Array(N*3),seed=new Float32Array(N);
-for(let i=0;i<N;i++)seed[i]=Math.random();
-geo.setAttribute("position",new THREE.BufferAttribute(pos,3));geo.setAttribute("color",new THREE.BufferAttribute(col,3));geo.setAttribute("seed",new THREE.BufferAttribute(seed,1));
+const N=small?4500:12000;
+renderer.setPixelRatio(Math.min(devicePixelRatio,small?1:1.5));
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(55,1,.1,100);
+const S=buildShapes(THREE,N);
+const geo=new THREE.BufferGeometry(),seed=new Float32Array(N);for(let i=0;i<N;i++)seed[i]=Math.random();
+geo.setAttribute("position",new THREE.BufferAttribute(S.city.p,3));geo.setAttribute("color",new THREE.BufferAttribute(S.city.c,3));geo.setAttribute("seed",new THREE.BufferAttribute(seed,1));
 const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,
-  uniforms:{uSize:{value:(small?30:34)*renderer.getPixelRatio()},uTime:{value:0},uAlpha:{value:small?.95:1}},
+  uniforms:{uSize:{value:(small?34:34)*renderer.getPixelRatio()},uTime:{value:0}},
   vertexShader:`attribute float seed;uniform float uSize;uniform float uTime;varying vec3 vC;varying float vA;
     void main(){vC=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
-      float tw=.65+.35*sin(uTime*2.+seed*40.);vA=tw;gl_PointSize=uSize*(.35+seed*.65)/-mv.z;}`,
-  fragmentShader:`uniform float uAlpha;varying vec3 vC;varying float vA;void main(){vec2 c=gl_PointCoord-.5;float d=length(c);if(d>.5)discard;float a=smoothstep(.5,0.,d);gl_FragColor=vec4(vC*(.6+a*.8),a*vA*uAlpha);}`});
-const pts=new THREE.Points(geo,mat);const grp=new THREE.Group();grp.add(pts);scene.add(grp);
-/* background stars */
-const sg=new THREE.BufferGeometry(),sp=new Float32Array(1500*3);for(let i=0;i<1500;i++){sp[i*3]=rnd(30);sp[i*3+1]=rnd(18);sp[i*3+2]=-8-Math.random()*20}
-sg.setAttribute("position",new THREE.BufferAttribute(sp,3));scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0x8090ff,size:.035,transparent:true,opacity:.6})));
-/* scroll -> which shapes and how far between them */
-const secs=[...document.querySelectorAll("main section")],keys=secs.map(s=>s.dataset.shape);
-/* where each shape sits: beside the text on desktop (around the phone), above the text on phones */
-const LAY={hero:{x:2.4,y:.5,s:1.25,ry:-.3},results:{x:0,y:2.05,s:.7,ry:0},join:{x:0,y:-.1,s:1.15,ry:0}};
-const lay=secs.map(s=>LAY[s.id]||(s.classList.contains("r")?{x:-1.55,y:.1,s:.95,ry:.28}:{x:1.55,y:.1,s:.95,ry:-.28}));
-const layM=secs.map(s=>s.id==="results"?{x:0,y:3.2,s:.62,ry:0}:{x:0,y:2.6,s:.74,ry:0});
-function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=w<860?11:8.5;camera.updateProjectionMatrix()}
+      vA=.65+.35*sin(uTime*2.+seed*40.);gl_PointSize=uSize*(.35+seed*.65)/-mv.z;}`,
+  fragmentShader:`varying vec3 vC;varying float vA;void main(){vec2 c=gl_PointCoord-.5;float d=length(c);if(d>.5)discard;float a=smoothstep(.5,0.,d);gl_FragColor=vec4(vC*(.6+a*.8),a*vA);}`});
+const grp=new THREE.Group();grp.add(new THREE.Points(geo,mat));scene.add(grp);
+function size(){const w=hero.clientWidth,h=hero.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+  const m=w<860;camera.position.set(0,0,m?11:8.5);camera.updateProjectionMatrix();
+  if(m){grp.position.set(0,2.4,0);grp.scale.setScalar(.74)}else{grp.position.set(2.6,.3,0);grp.scale.setScalar(1.2)}}
 addEventListener("resize",size);size();
-const smooth=t=>t*t*(3-2*t);
-function state(){const v=scrollY+innerHeight/2;let i=0;const cs=secs.map(s=>s.offsetTop+s.offsetHeight/2);
-  while(i<cs.length-1&&v>=cs[i+1])i++;if(v<cs[0])return {a:0,b:0,t:0};if(i>=cs.length-1)return {a:cs.length-1,b:cs.length-1,t:0};
-  const raw=(v-cs[i])/(cs[i+1]-cs[i]);return {a:i,b:i+1,t:smooth(Math.min(1,Math.max(0,(raw-.25)/.5)))}}
-let mx=0,my=0;addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
-const SPIN={orbit:1,trophy:1,helix:1};let spinA=0,lastT=0;
-const clock=new THREE.Clock();let cur=state(),offX=2.3,offY=0,offS=.95,offR=-.42;
-function frame(){const t=clock.getElapsedTime();const s=state();cur=s;
-  const A=S[keys[s.a]],B=S[keys[s.b]],k=s.t,burst=Math.sin(k*Math.PI)*(small?1.1:1.4);
-  for(let i=0;i<N;i++){const j=i*3,sd=seed[i];
-    pos[j]=A.p[j]+(B.p[j]-A.p[j])*k+burst*Math.sin(sd*61.3)*(.6+sd);
-    pos[j+1]=A.p[j+1]+(B.p[j+1]-A.p[j+1])*k+burst*Math.cos(sd*17.9)*(.6+sd);
-    pos[j+2]=A.p[j+2]+(B.p[j+2]-A.p[j+2])*k+burst*Math.sin(sd*93.7);
-    col[j]=A.c[j]+(B.c[j]-A.c[j])*k;col[j+1]=A.c[j+1]+(B.c[j+1]-A.c[j+1])*k;col[j+2]=A.c[j+2]+(B.c[j+2]-A.c[j+2])*k}
-  geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;
-  /* place the shape beside the text (desktop) or above it (phone) */
-  const L=innerWidth<860?layM:lay,la=L[s.a],lb=L[s.b],tx=la.x+(lb.x-la.x)*k,ty=la.y+(lb.y-la.y)*k,ts=la.s+(lb.s-la.s)*k;
-  const tr=la.ry+(lb.ry-la.ry)*k;offX+=(tx-offX)*.08;offY+=(ty-offY)*.08;offS+=(ts-offS)*.08;offR+=(tr-offR)*.08;grp.position.set(offX,offY,0);grp.scale.setScalar(offS);
-  /* charts face the middle of the screen, swaying gently like a 3D trading screen */
-  /* the 3D objects (orbit, trophy, helix) turn slowly; the flat ones sway */
-  const sw=(SPIN[keys[s.a]]||0)*(1-k)+(SPIN[keys[s.b]]||0)*k;if(!reduce)spinA+=(t-lastT)*.45*sw;lastT=t;
-  grp.rotation.y=offR+spinA+(reduce?0:Math.sin(t*.35)*.12*(1-sw))+mx*.35;grp.rotation.x=-.08+(reduce?0:Math.sin(t*.27)*.05)+my*.2;grp.rotation.z=0;
-  mat.uniforms.uTime.value=t;renderer.render(scene,camera);if(!reduce)requestAnimationFrame(frame)}
-document.getElementById("fallback").style.opacity=".35";
-if(reduce){addEventListener("scroll",()=>requestAnimationFrame(frame),{passive:true});frame()}else frame();
+let mx=0,my=0;addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+let on=true,raf=0;const clock=new THREE.Clock();
+function frame(){const t=clock.getElapsedTime();grp.rotation.y=-.3+(reduce?0:Math.sin(t*.35)*.12)+mx*.3;grp.rotation.x=-.08+(reduce?0:Math.sin(t*.27)*.05)+my*.15;
+  mat.uniforms.uTime.value=t;renderer.render(scene,camera);raf=on&&!reduce?requestAnimationFrame(frame):0}
+new IntersectionObserver(es=>{on=es[0].isIntersecting;if(on&&!raf)frame()}).observe(hero);
+frame();
 </script>
-<script src="promo-e2t.js?v=1" data-place="landing" defer></script>
+<script src="bottomnav.js?v=1" defer></script>
+<script src="promo-e2t.js?v=2" data-place="landing" defer></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
