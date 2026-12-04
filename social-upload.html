@@ -87,7 +87,7 @@ async function start(){
   if(!me.data||me.data.role!=="admin"){gate('Only TRADEVERSITY admins can upload here.');return}
   token=ses.access_token;$("gate").hidden=true;$("up").hidden=false;list(true);
   /* a file chosen in the command center arrives here and uploads straight away */
-  if(openerOk){addEventListener("message",function(e){if(e.source!==opener)return;var d=e.data;if(d&&d.type==="tv-upload-file"&&d.file instanceof Blob)upload(d.file);
+  if(openerOk){addEventListener("message",function(e){if(e.source!==opener)return;var d=e.data;if(d&&d.type==="tv-close"&&!PJ){$("prst").className="ok";$("prst").textContent="✓ Done. This window closes by itself.";setTimeout(function(){try{window.close()}catch(x){}},1500);return}if(d&&d.type==="tv-upload-file"&&d.file instanceof Blob)upload(d.file);
     /* a Telegram channel post from the command center: shown here first, posted only when the admin presses the button in THIS window */
     if(d&&d.type==="tv-tg-post"&&/^https:\/\/([a-z0-9-]+\.)*(claude\.ai|claudeusercontent\.com)$/.test(e.origin))tgShow(d,e.origin);
     if(d&&d.type==="tv-prepare"&&/^https:\/\/([a-z0-9-]+\.)*(claude\.ai|claudeusercontent\.com)$/.test(e.origin))prepShow(d,e.origin);
