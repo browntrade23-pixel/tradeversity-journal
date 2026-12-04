@@ -30,8 +30,15 @@ ul{list-style:none;padding:0;margin:0}li{display:flex;gap:8px;align-items:center
 <body>
 <main>
  <h1>Upload for social media</h1>
- <p class="mut">Admins only. The file gets a public link that Metricool downloads to post it. Max 50 MB · mp4, mov, webm, jpg, png, webp. Files are deleted automatically after 14 days.</p>
+ <p class="mut">Admins only. The file gets a public link that Metricool downloads to post it; Telegram posts are confirmed here. Max 50 MB · mp4, mov, webm, jpg, png, webp. Files are deleted automatically after 14 days.</p>
  <div id="gate" class="card">Checking your admin login…</div>
+ <div id="tg" class="card" hidden style="border-color:rgba(41,169,235,.6)">
+  <b>✈️ Post on Telegram <span id="tgch"></span></b>
+  <p class="mut" id="tgmedia" style="margin:6px 0"></p>
+  <div class="link" id="tgtext" style="white-space:pre-wrap;max-height:180px;overflow:auto"></div>
+  <div class="row" style="margin-top:10px"><button class="btn pri" id="tgyes" type="button">Post now on Telegram</button><button class="btn" id="tgno" type="button">Cancel</button></div>
+  <p class="mut" id="tgst"></p>
+ </div>
  <div id="up" hidden>
   <div class="card">
    <label class="drop" id="drop"><input id="file" type="file" accept="video/mp4,video/quicktime,video/webm,image/jpeg,image/png,image/webp" hidden>
@@ -64,7 +71,9 @@ async function start(){
   if(!me.data||me.data.role!=="admin"){gate('Only TRADEVERSITY admins can upload here.');return}
   token=ses.access_token;$("gate").hidden=true;$("up").hidden=false;list(true);
   /* a file chosen in the command center arrives here and uploads straight away */
-  if(openerOk){addEventListener("message",function(e){if(e.source!==opener)return;var d=e.data;if(d&&d.type==="tv-upload-file"&&d.file instanceof Blob)upload(d.file)});try{opener.postMessage({type:"tv-upload-ready"},"*")}catch(e){openerOk=false}}}
+  if(openerOk){addEventListener("message",function(e){if(e.source!==opener)return;var d=e.data;if(d&&d.type==="tv-upload-file"&&d.file instanceof Blob)upload(d.file);
+    /* a Telegram channel post from the command center: shown here first, posted only when the admin presses the button in THIS window */
+    if(d&&d.type==="tv-tg-post"&&/^https:\/\/([a-z0-9-]+\.)*(claude\.ai|claudeusercontent\.com)$/.test(e.origin))tgShow(d,e.origin)});try{opener.postMessage({type:"tv-upload-ready"},"*")}catch(e){openerOk=false}}}
 async function list(clean){
   var r=await sb.storage.from(BUCKET).list("",{limit:100,sortBy:{column:"created_at",order:"desc"}});
   if(r.error){$("list").innerHTML='<li class="err">'+(String(r.error.message).indexOf("not found")>=0?"The upload folder isn't set up yet: run social_uploads_2026-11-27.sql in Supabase.":esc(r.error.message))+'</li>';return}
@@ -90,6 +99,21 @@ function upload(f){
     else{var m="";try{m=JSON.parse(x.responseText).message}catch(e){}alertMsg("Upload refused"+(m?": "+m:" (HTTP "+x.status+")")+(x.status===403?". Log in again as admin with your 6-digit code.":""))}};
   x.onerror=function(){alertMsg("The upload stopped (connection). Try again.")};x.send(f)}
 function alertMsg(m){$("prog").hidden=false;$("pst").innerHTML='<span class="err">'+esc(m)+'</span>';if(openerOk){try{opener.postMessage({type:"tv-upload-failed",msg:m},"*")}catch(e){}}}
+var TG=null;
+function tgShow(d,origin){var chat=String(d.chat||""),text=String(d.text||"").slice(0,5000),media=String(d.media||"");
+  if(media&&media.indexOf(URL0+"/storage/v1/object/public/"+BUCKET+"/")!==0)media="";
+  TG={chat:chat,text:text,media:media,origin:origin};$("tg").hidden=false;$("tgch").textContent=chat;$("tgst").textContent="";$("tgyes").disabled=false;
+  $("tgmedia").textContent=media?"With: "+decodeURIComponent(media.split("/").pop()).replace(/^\d+-/,""):"Text only";$("tgtext").textContent=text||"(no text)";
+  window.focus();$("tg").scrollIntoView({block:"start"})}
+function tgReply(o){if(!TG)return;try{opener.postMessage(Object.assign({type:"tv-tg-done",chat:TG.chat,text:TG.text.slice(0,140),media:TG.media?1:0},o),TG.origin)}catch(e){}}
+$("tgno").onclick=function(){tgReply({ok:false,cancel:true});$("tg").hidden=true;TG=null};
+$("tgyes").onclick=async function(){if(!TG)return;var b=$("tgyes");b.disabled=true;$("tgst").className="mut";$("tgst").textContent=TG.media?"Sending the video to Telegram… (big videos take a minute)":"Sending…";
+  try{var s=await sb.auth.getSession(),t=s&&s.data&&s.data.session&&s.data.session.access_token||token;
+    var r=await fetch(URL0+"/functions/v1/tg-reminders?channel=post",{method:"POST",headers:{"Authorization":"Bearer "+t,"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify({chat:TG.chat,text:TG.text,media:TG.media})});
+    var j=await r.json().catch(function(){return {ok:false,error:"HTTP "+r.status}});
+    if(j.ok){$("tgst").className="ok";$("tgst").textContent="✓ Posted on "+TG.chat+". You can close this window.";tgReply({ok:true});TG=null}
+    else{$("tgst").className="err";$("tgst").textContent=j.error||"Failed";b.disabled=false;tgReply({ok:false,error:j.error||"failed"})}}
+  catch(e){$("tgst").className="err";$("tgst").textContent="Connection problem: "+(e.message||e);b.disabled=false;tgReply({ok:false,error:"connection problem"})}};
 $("file").onchange=function(){upload(this.files[0]);this.value=""};
 var d=$("drop");["dragover","dragenter"].forEach(function(e){d.addEventListener(e,function(ev){ev.preventDefault();d.classList.add("on")})});
 ["dragleave","drop"].forEach(function(e){d.addEventListener(e,function(ev){ev.preventDefault();d.classList.remove("on")})});
