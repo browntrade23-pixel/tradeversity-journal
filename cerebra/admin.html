@@ -55,7 +55,7 @@ membersH:"الحسابات",m_name:"الاسم",m_kind:"الملف",m_brand:"ا�
 </script>
 <script src="../vendor/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/cb-config.js?v=2"></script>
-<script src="assets/cb.js?v=1" defer></script>
+<script src="assets/cb.js?v=2" defer></script>
 <script src="assets/cb-auth.js?v=1" defer></script>
 </head>
 <body>
@@ -67,7 +67,7 @@ membersH:"الحسابات",m_name:"الاسم",m_kind:"الملف",m_brand:"ا�
  <div class="notice" id="gate" hidden></div>
  <p class="mut" id="vLoading" data-t="loading">Loading…</p>
 
- <div class="card" id="vNo" hidden style="max-width:480px;margin-top:16px"><p id="noMsg" style="margin:0 0 12px"></p><a class="btn pri sm" id="noBtn" href="login.html"></a></div>
+ <div class="card" id="vNo" hidden style="max-width:480px;margin-top:16px"><p id="noMsg" style="margin:0 0 12px"></p><a class="btn pri sm" id="noBtn" href="login.html?as=cerebra"></a></div>
 
  <form class="card form" id="vMfa" hidden style="max-width:460px;margin-top:16px" novalidate autocomplete="off">
   <h3 data-t="mfaH" style="margin:0">Two-step login</h3><p class="mut" style="margin:0" data-t="mfaP">To protect members' data, admin needs the 6-digit code from your authenticator app.</p>
@@ -100,7 +100,7 @@ window.onReady=async function(){
   function no(msgKey,en,btnKey,btnEn,href){$("noMsg").textContent=t(msgKey,en);$("noBtn").textContent=t(btnKey,btnEn);$("noBtn").href=href;show("vNo")}
   async function start(){
     var s=await sb.auth.getSession(),u=s.data&&s.data.session&&s.data.session.user;
-    if(!u){no("e_login","Log in with your Cerebra admin account.","login","Log in","login.html");return}
+    if(!u){no("e_login","Log in with your Cerebra admin account.","login","Log in","login.html?as=cerebra");return}
     var p=await sb.from("cb_profiles").select("role").eq("id",u.id).maybeSingle();
     if(!p.data||p.data.role!=="admin"){no("e_role","This account isn't an admin.","back","Back to my account","account.html");return}
     var lv=await sb.auth.mfa.getAuthenticatorAssuranceLevel();

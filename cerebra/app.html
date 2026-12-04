@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/logo-192.png">
 <link rel="preload" href="../fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../fonts/fonts.css?v=1">
-<link rel="stylesheet" href="assets/cb.css?v=1">
+<link rel="stylesheet" href="assets/cb.css?v=2">
 <style>
 /* Start screen of the Cerebra phone app (the Android app opens this page first). */
 html,body{height:100%}
@@ -20,9 +20,11 @@ html,body{height:100%}
 .st h1{font-size:30px;margin:0}.st h1 small{display:block;font-size:13px;font-weight:600;letter-spacing:.14em;color:var(--gold2);text-transform:uppercase;margin-bottom:6px}
 .st .sub{color:var(--mut);margin:0}
 .st .main{width:100%;padding:16px;font-size:17px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
-.grid2 .btn{width:100%;padding:13px 10px;font-size:14.5px;flex-direction:column;gap:4px;border-radius:18px}
-.grid2 .btn span:first-child{font-size:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.grid3 .btn{width:100%;padding:10px 6px;font-size:13px;flex-direction:column;gap:3px;border-radius:16px}
+.grid3 .btn span:first-child{font-size:18px}
+.st .orb.sm{width:120px;height:120px}
+.st .pick{margin-top:4px}
 .foot{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12.5px}.foot a{color:var(--mut)}
 .chk{justify-content:center}
 .spl{display:grid;gap:12px;justify-items:center}
@@ -32,59 +34,76 @@ html,body{height:100%}
 </style>
 <script>
 window.T={
-fr:{k:"Lecteur de formations sécurisé",sub:"Vos leçons protégées, sur cet appareil uniquement.",go:"Ouvrir mon cours",go2:"Formation TRADEVERSITY",acc:"Compte Cerebra",sec:"La protection",help:"Aide",web:"Site Cerebra",
-skip:"Ouvrir directement mon cours la prochaine fois",opening:"Ouverture de votre cours…",home:"Accueil Cerebra",priv:"Confidentialité",terms:"Conditions",aup:"Règles d'utilisation",
+fr:{k:"Lecteur de formations sécurisé",who:"Bienvenue ! Qui êtes-vous ?",p1:"Élève TRADEVERSITY",p1s:"Connectez-vous avec votre compte TRADEVERSITY pour ouvrir votre formation.",
+p2:"Utilisateur Cerebra",p2s:"Créez un compte Cerebra ou connectez-vous pour utiliser notre service.",was:"Dernier choix",
+sec:"La protection",help:"Aide",web:"Site Cerebra",skip:"Retenir mon choix et l'ouvrir directement la prochaine fois",
+opening:"Ouverture de votre cours…",openingC:"Ouverture de votre compte Cerebra…",home:"Changer de choix",priv:"Confidentialité",terms:"Conditions",aup:"Règles d'utilisation",
 note:"Captures et enregistrements d'écran sortent noirs dans cette application."},
-ar:{k:"المشغّل الآمن للدورات",sub:"دروسك محمية، على هذا الجهاز فقط.",go:"افتح دورتي",go2:"دورة TRADEVERSITY",acc:"حساب Cerebra",sec:"الحماية",help:"المساعدة",web:"موقع Cerebra",
-skip:"افتح دورتي مباشرة في المرة القادمة",opening:"جارٍ فتح دورتك…",home:"واجهة Cerebra",priv:"الخصوصية",terms:"الشروط",aup:"قواعد الاستخدام",
+ar:{k:"المشغّل الآمن للدورات",who:"مرحباً! من أنت؟",p1:"طالب في TRADEVERSITY",p1s:"سجّل الدخول بحسابك في TRADEVERSITY لفتح دورتك.",
+p2:"مستخدم Cerebra",p2s:"أنشئ حساباً في Cerebra أو سجّل الدخول لاستخدام خدمتنا.",was:"آخر اختيار",
+sec:"الحماية",help:"المساعدة",web:"موقع Cerebra",skip:"تذكّر اختياري وافتحه مباشرة في المرة القادمة",
+opening:"جارٍ فتح دورتك…",openingC:"جارٍ فتح حسابك في Cerebra…",home:"تغيير الاختيار",priv:"الخصوصية",terms:"الشروط",aup:"قواعد الاستخدام",
 note:"لقطات الشاشة وتسجيلها تظهر سوداء داخل هذا التطبيق."}};
 </script>
-<script src="assets/cb.js?v=1" defer></script>
+<script src="assets/cb.js?v=2" defer></script>
 </head>
 <body data-bare>
 <main id="main">
  <div class="langs" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="fr">FR</button><button type="button" data-l="ar">ع</button></div>
 
- <!-- short splash when the student chose to go straight to the course -->
+ <!-- short splash when the user chose to go straight to their side (course or Cerebra account) -->
  <div class="st" id="vSplash" hidden>
   <div class="orb"><img src="assets/orb-640.webp" width="180" height="180" alt=""></div>
-  <div class="spl"><b data-t="opening">Opening your course…</b><div class="bar"><i id="barI"></i></div>
-   <button class="btn sm" type="button" id="stay" data-t="home">Cerebra home</button></div>
+  <div class="spl"><b id="splT"></b><div class="bar"><i id="barI"></i></div>
+   <button class="btn sm" type="button" id="stay" data-t="home">Change choice</button></div>
  </div>
 
+ <!-- start screen: who are you? TRADEVERSITY student (TRADEVERSITY login + course) or Cerebra user (Cerebra sign-up / log-in) -->
  <div class="st" id="vHome" hidden>
-  <div class="orb"><img src="assets/orb-640.webp" width="180" height="180" alt="Cerebra by TDV"></div>
+  <div class="orb sm"><img src="assets/orb-640.webp" width="180" height="180" alt="Cerebra by TDV"></div>
   <h1><small data-t="k">The secure course player</small>Cerebra <span style="color:var(--mut);font-weight:600;font-size:18px">by TDV</span></h1>
-  <p class="sub" data-t="sub">Your lessons, protected, on this device only.</p>
-  <a class="btn gold main" id="goCourse" href="https://jointradeversity.com/?app=android#course"><span data-t="go">Open my course</span></a>
-  <p class="mut" style="margin:-6px 0 0;font-size:12.5px" data-t="go2">TRADEVERSITY Mentorship</p>
-  <div class="grid2">
-   <a class="btn" href="account.html"><span aria-hidden="true">👤</span><span data-t="acc">Cerebra account</span></a>
+  <p class="sub" data-t="who" style="color:var(--tx);font-weight:700;font-size:18px">Welcome! Who are you?</p>
+  <div class="pick">
+   <a class="pk tv" id="pTv" href="https://jointradeversity.com/?app=android#course"><span class="pi" aria-hidden="true">🎓</span><span><b><span data-t="p1">TRADEVERSITY student</span><span class="was" data-t="was" hidden>Last choice</span></b><small data-t="p1s">Log in with your TRADEVERSITY account to open your course.</small></span><span class="ar" aria-hidden="true">›</span></a>
+   <a class="pk cb" id="pCb" href="login.html?as=cerebra"><span class="pi" aria-hidden="true">🧠</span><span><b><span data-t="p2">Cerebra user</span><span class="was" data-t="was" hidden>Last choice</span></b><small data-t="p2s">Create a Cerebra account or log in to use our service.</small></span><span class="ar" aria-hidden="true">›</span></a>
+  </div>
+  <label class="chk"><input type="checkbox" id="skip" checked><span data-t="skip">Remember my choice and open it directly next time</span></label>
+  <div class="grid3">
    <a class="btn" href="security.html"><span aria-hidden="true">🛡️</span><span data-t="sec">Protection</span></a>
    <a class="btn" href="https://jointradeversity.com/support.html"><span aria-hidden="true">💬</span><span data-t="help">Help</span></a>
-   <a class="btn" href="index.html"><span aria-hidden="true">🧠</span><span data-t="web">Cerebra website</span></a>
+   <a class="btn" href="index.html"><span aria-hidden="true">🌐</span><span data-t="web">Cerebra website</span></a>
   </div>
-  <label class="chk"><input type="checkbox" id="skip" checked><span data-t="skip">Open my course directly next time</span></label>
   <p class="mut" style="font-size:12.5px;margin:0" data-t="note">Screenshots and screen recordings come out black in this app.</p>
   <div class="foot"><a href="privacy.html" data-t="priv">Privacy</a><a href="terms.html" data-t="terms">Terms</a><a href="acceptable-use.html" data-t="aup">Acceptable use</a></div>
   <div class="ver" id="ver"></div>
  </div>
 </main>
 <script>
-/* First load after the app starts: if the student chose "open my course directly", show a 1.4 s splash with a
-   "Cerebra home" button, then go to the course (replace: Back then closes the app instead of looping here).
-   Any later visit in the same app session (Back from the account page, etc.) shows the start screen. */
+/* Start screen of the Cerebra apps (Android opens it first; the Windows app is sent here by the TRADEVERSITY page).
+   The user chooses who they are: TRADEVERSITY student -> TRADEVERSITY login + course; Cerebra user -> Cerebra sign-up / log-in.
+   "Remember my choice": on the first load of an app session a 1.4 s splash with a "Change choice" button, then straight there
+   (replace: Back then closes the app instead of looping here). Any later visit in the same session shows the choice.
+   Saved on this device only: cb_app_role (tv | cb) and cb_app_skip (1 | 0). Older app users who had "open my course
+   directly" on (cb_app_skip=1, no role yet) count as TRADEVERSITY students, so nothing changes for them. */
 window.onReady=function(){
-  var $=function(id){return document.getElementById(id)},skip=false,first=false,timer;
-  try{skip=localStorage.getItem("cb_app_skip")==="1";first=!sessionStorage.getItem("cb_app_seen");sessionStorage.setItem("cb_app_seen","1")}catch(e){}
-  var m=/TradeversityApp\/([\d.]+)/.exec(navigator.userAgent);$("ver").textContent=m?"Cerebra by TDV · Android "+m[1]:"";
-  var course=$("goCourse").href;
-  function home(){clearTimeout(timer);$("vSplash").hidden=true;$("vHome").hidden=false}
-  $("skip").checked=skip||localStorage.getItem("cb_app_skip")===null;
+  var $=function(id){return document.getElementById(id)},ua=navigator.userAgent,role=null,skip=null,first=false,timer;
+  var m=/TradeversityApp\/([\d.]+)/.exec(ua),win=/Windows/.test(ua)||/[?&]app=win/.test(location.search);
+  try{role=localStorage.getItem("cb_app_role");skip=localStorage.getItem("cb_app_skip");first=!sessionStorage.getItem("cb_app_seen");sessionStorage.setItem("cb_app_seen","1")}catch(e){}
+  if(!role&&skip==="1")role="tv";
+  $("ver").textContent=m?"Cerebra by TDV · "+(win?"Windows ":"Android ")+m[1]:"";
+  if(win)$("pTv").href="https://jointradeversity.com/?app=win#course";
+  var url={tv:$("pTv").href,cb:$("pCb").href};
+  if(role==="tv"||role==="cb"){var c=$(role==="tv"?"pTv":"pCb");c.classList.add("last");c.querySelector(".was").hidden=false}
+  $("skip").checked=skip!=="0";
+  var save=function(r){try{localStorage.setItem("cb_app_role",r);localStorage.setItem("cb_app_skip",$("skip").checked?"1":"0")}catch(e){}};
   $("skip").onchange=function(){try{localStorage.setItem("cb_app_skip",$("skip").checked?"1":"0")}catch(e){}};
-  $("goCourse").onclick=function(e){e.preventDefault();try{localStorage.setItem("cb_app_skip",$("skip").checked?"1":"0")}catch(_){}location.href=course};
-  if(skip&&first&&m){$("vSplash").hidden=false;requestAnimationFrame(function(){$("barI").style.width="100%"});
-    $("stay").onclick=home;timer=setTimeout(function(){location.replace(course)},1400)}
+  $("pTv").onclick=function(e){e.preventDefault();save("tv");location.href=url.tv};
+  $("pCb").onclick=function(e){e.preventDefault();save("cb");location.href=url.cb};
+  function home(){clearTimeout(timer);$("vSplash").hidden=true;$("vHome").hidden=false}
+  if(m&&first&&skip==="1"&&url[role]){
+    $("splT").textContent=role==="tv"?CB.t("opening","Opening your course…"):CB.t("openingC","Opening your Cerebra account…");
+    $("vSplash").hidden=false;requestAnimationFrame(function(){$("barI").style.width="100%"});
+    $("stay").onclick=home;timer=setTimeout(function(){location.replace(url[role])},1400)}
   else home();
 };
 </script>

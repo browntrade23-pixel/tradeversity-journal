@@ -42,6 +42,8 @@
       '<div class="hdr-r"><div class="langs" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="fr">FR</button><button type="button" data-l="ar">ع</button></div>' +
       '<a class="btn gold sm" href="contact.html" data-t="n_request">Request access</a></div>' +
       '<button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false" data-ta="n_menu" aria-label="Menu">☰</button></div>';
+    /* inside the Cerebra apps the logo goes back to the app's start screen (the "who are you?" choice) */
+    if (/TradeversityApp\//.test(navigator.userAgent)) { var lg = h.querySelector(".logo"); lg.href = "app.html"; }
     document.body.insertBefore(h, document.body.firstChild);
     var mb = h.querySelector(".menu-btn"), nv = h.querySelector("#nav");
     mb.onclick = function () { var o = nv.classList.toggle("open"); mb.setAttribute("aria-expanded", o); };

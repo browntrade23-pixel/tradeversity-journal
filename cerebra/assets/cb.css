@@ -162,3 +162,16 @@ select.i{appearance:auto}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;background:#fff;color:#111;padding:10px 16px;border-radius:999px;font-weight:600;transition:.25s;z-index:200}
 .toast.on{opacity:1;transform:translateX(-50%)}
+/* "Who are you?" choice: TRADEVERSITY student or Cerebra user (login page + app start screen) */
+.pick{display:grid;gap:12px;width:100%}
+.pk{display:flex;align-items:center;gap:14px;padding:16px 16px;border-radius:20px;border:1px solid var(--edge);background:var(--glass);color:var(--tx);text-decoration:none;text-align:start;cursor:pointer;font:inherit;width:100%;transition:border-color .2s,transform .2s,background .2s}
+.pk:hover,.pk:focus-visible{border-color:rgba(245,185,66,.55);transform:translateY(-1px);outline:none}
+.pk .pi{flex:0 0 48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.06)}
+.pk.tv .pi{background:linear-gradient(180deg,rgba(80,140,255,.28),rgba(80,140,255,.1))}
+.pk.cb .pi{background:linear-gradient(180deg,rgba(245,185,66,.3),rgba(245,185,66,.1))}
+.pk b{display:block;font-size:16.5px;margin-bottom:3px}
+.pk small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
+.pk .ar{margin-inline-start:auto;color:var(--gold2);font-size:22px;line-height:1}
+html[dir=rtl] .pk .ar{transform:scaleX(-1)}
+.pk.last{border-color:rgba(245,185,66,.35)}
+.pk .was{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--gold2);margin-inline-start:6px;vertical-align:middle}

@@ -10,27 +10,40 @@
 <link rel="icon" href="assets/logo-192.png">
 <link rel="preload" href="../fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../fonts/fonts.css?v=1">
-<link rel="stylesheet" href="assets/cb.css?v=1">
+<link rel="stylesheet" href="assets/cb.css?v=2">
 <script>
 window.T={
-fr:{h1:"Se connecter",l:"Votre compte Cerebra. Élève TRADEVERSITY ? Connectez-vous plutôt sur <a href=\"https://jointradeversity.com/index.html?auth=login\">TRADEVERSITY</a>.",fe:"E-mail",fpw:"Mot de passe",show:"Afficher",hide:"Masquer",
+fr:{ph:"Bienvenue ! Qui êtes-vous ?",pp:"Choisissez comment vous connecter.",p1:"Élève TRADEVERSITY",p1s:"Connectez-vous avec votre compte TRADEVERSITY pour ouvrir votre formation Mentorship.",p2:"Utilisateur Cerebra",p2s:"Créez un compte Cerebra ou connectez-vous pour utiliser notre service.",pn:"Ce sont deux comptes séparés.",was:"Dernier choix",back:"← Changer de choix",
+h1:"Se connecter",l:"Votre compte Cerebra (pas votre compte TRADEVERSITY).",fe:"E-mail",fpw:"Mot de passe",show:"Afficher",hide:"Masquer",
 go:"Se connecter",going:"Connexion…",forgot:"Mot de passe oublié ?",no:"Pas encore de compte ?",signup:"Créer un compte",
 ch:"Confirmez votre e-mail",cp:"Votre e-mail n'est pas encore confirmé. Nous avons envoyé un code à 6 chiffres à",cl:"Code de vérification",cgo:"Confirmer",cgoing:"Vérification…",e_len:"Entrez le code reçu par e-mail.",ok:"Connecté ! Ouverture de votre compte…"},
-ar:{h1:"تسجيل الدخول",l:"حسابك في Cerebra. طالب في TRADEVERSITY؟ سجّل الدخول في <a href=\"https://jointradeversity.com/index.html?auth=login\">TRADEVERSITY</a> بدلاً من ذلك.",fe:"البريد الإلكتروني",fpw:"كلمة المرور",show:"إظهار",hide:"إخفاء",
+ar:{ph:"مرحباً! من أنت؟",pp:"اختر طريقة تسجيل الدخول.",p1:"طالب في TRADEVERSITY",p1s:"سجّل الدخول بحسابك في TRADEVERSITY لفتح دورة Mentorship.",p2:"مستخدم Cerebra",p2s:"أنشئ حساباً في Cerebra أو سجّل الدخول لاستخدام خدمتنا.",pn:"هما حسابان منفصلان.",was:"آخر اختيار",back:"← تغيير الاختيار",
+h1:"تسجيل الدخول",l:"حسابك في Cerebra (وليس حسابك في TRADEVERSITY).",fe:"البريد الإلكتروني",fpw:"كلمة المرور",show:"إظهار",hide:"إخفاء",
 go:"تسجيل الدخول",going:"جارٍ الدخول…",forgot:"نسيت كلمة المرور؟",no:"ليس لديك حساب؟",signup:"إنشاء حساب",
 ch:"أكّد بريدك",cp:"بريدك غير مؤكَّد بعد. أرسلنا رمزاً من 6 أرقام إلى",cl:"رمز التحقق",cgo:"تأكيد",cgoing:"جارٍ التحقق…",e_len:"أدخل الرمز الذي وصلك في البريد.",ok:"تم الدخول! جارٍ فتح حسابك…"}};
 </script>
 <script src="../vendor/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/cb-config.js?v=2"></script>
-<script src="assets/cb.js?v=1" defer></script>
+<script src="assets/cb.js?v=2" defer></script>
 <script src="assets/cb-auth.js?v=1" defer></script>
 </head>
 <body>
 <main id="main">
  <div class="auth">
-  <section id="vLogin" style="padding:0">
+  <!-- first: who are you? (TRADEVERSITY student -> TRADEVERSITY login; Cerebra user -> the form below) -->
+  <section id="vPick" style="padding:0">
+   <h1 data-t="ph">Welcome! Who are you?</h1>
+   <p class="mut" data-t="pp">Choose how you want to log in.</p>
+   <div class="pick" style="margin-top:16px">
+    <a class="pk tv" id="pTv" href="../index.html?auth=login"><span class="pi" aria-hidden="true">🎓</span><span><b><span data-t="p1">TRADEVERSITY student</span><span class="was" data-t="was" hidden>Last choice</span></b><small data-t="p1s">Log in with your TRADEVERSITY account to open your Mentorship course.</small></span><span class="ar" aria-hidden="true">›</span></a>
+    <button class="pk cb" id="pCb" type="button"><span class="pi" aria-hidden="true">🧠</span><span><b><span data-t="p2">Cerebra user</span><span class="was" data-t="was" hidden>Last choice</span></b><small data-t="p2s">Create a Cerebra account or log in to use our service.</small></span><span class="ar" aria-hidden="true">›</span></button>
+   </div>
+   <p class="mut center" style="margin-top:14px;font-size:13.5px" data-t="pn">They are two separate accounts.</p>
+  </section>
+  <section id="vLogin" style="padding:0" hidden>
+   <p style="margin:0 0 8px"><button class="btn sm" type="button" id="back" data-t="back">← Change choice</button></p>
    <h1 data-t="h1">Log in</h1>
-   <p class="mut" data-t="l">Your Cerebra account. TRADEVERSITY student? Log in on <a href="https://jointradeversity.com/index.html?auth=login">TRADEVERSITY</a> instead.</p>
+   <p class="mut" data-t="l">Your Cerebra account (not your TRADEVERSITY account).</p>
    <div class="notice" id="gate" hidden></div>
    <form class="card form" id="f" novalidate style="margin-top:14px">
     <label class="f"><span data-t="fe">Email</span><input class="i" name="email" type="email" autocomplete="email" maxlength="200" required></label>
@@ -57,6 +70,15 @@ ch:"أكّد بريدك",cp:"بريدك غير مؤكَّد بعد. أرسلنا
 window.onReady=function(){
   var $=function(id){return document.getElementById(id)},t=function(k,en){return CB.t(k,en)},f=$("f"),email="",pw="";
   CBA.eyes();
+  /* who are you? the last choice is marked; ?as=cerebra (app, sign-up, reset links) opens the Cerebra form directly */
+  var last=null;try{last=localStorage.getItem("cb_pick")}catch(e){}
+  var mark=function(id){var b=$(id);b.classList.add("last");b.querySelector(".was").hidden=false};
+  if(last==="tv")mark("pTv");else if(last==="cb")mark("pCb");
+  var form=function(){$("vPick").hidden=true;$("vLogin").hidden=false;try{localStorage.setItem("cb_pick","cb")}catch(e){};var m=f.querySelector("[name=email]");if(m&&!("ontouchstart" in window))m.focus()};
+  $("pTv").onclick=function(){try{localStorage.setItem("cb_pick","tv")}catch(e){}};
+  $("pCb").onclick=form;
+  $("back").onclick=function(){$("vLogin").hidden=true;$("vPick").hidden=false};
+  if(new URLSearchParams(location.search).get("as")==="cerebra")form();
   /* the email typed here goes to the reset page in this tab only (never in the address bar) */
   $("forgot").onclick=function(){try{var em=f.email.value.trim();em?sessionStorage.setItem("cb_reset_email",em):sessionStorage.removeItem("cb_reset_email")}catch(e){}};
   if(!CBA.gate("gate"))return;
