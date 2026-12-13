@@ -2297,7 +2297,7 @@ html:not([data-theme=light]) input[type=checkbox],html:not([data-theme=light]) i
  addEventListener("unhandledrejection",function(e){var r=e&&e.reason;if(r&&r.stack&&outside(r.stack))return;push("Unhandled: "+(r&&(r.message||r)),r&&r.stack&&(String(r.stack).match(/https?:[^\s)]+?\.js/)||[])[0],0)});
  window.__errSend=send})();</script>
 <script src="e2t-promo.js"></script><!-- Earn2Trade current offer, updated twice a day by a GitHub robot -->
-<script src="i18n.js?v=2026-12-04e"></script>
+<script src="i18n.js?v=2026-12-13b"></script>
 <!-- the firm list stays here (trade costs use it); news explanations, the indicator video, the tour video, the Cerebra intro and
      the prop firm prices / codes / translations load only when a page needs them (see need() in the app script) -->
 <script src="propfirms.js"></script>
@@ -2503,7 +2503,7 @@ const Cloud={
   async savePlan(p){const{error}=await this.sb.from("plans").upsert({user_id:p.user_id,plan_date:p.date,data:p},{onConflict:"user_id,plan_date"});if(error)throw error},
   async listProfiles(){const{data,error}=await this.sb.from("profiles").select("*").order("created_at");if(error)throw error;
     let em={};try{const r=await this.sb.rpc("admin_email_status");if(!r.error&&r.data)r.data.forEach(x=>em[x.id]=x.email_ok)}catch(e){}
-    return data.map(d=>({id:d.id,name:d.full_name,telegram:d.telegram,email:d.email,role:d.role,status:d.status,created_at:d.created_at,tgOk:!!d.telegram_verified,emailOk:em[d.id],...pfFields(d)}))},
+    return data.map(d=>({id:d.id,name:d.full_name,telegram:d.telegram,email:d.email,role:d.role,status:d.status,created_at:d.created_at,tgOk:!!d.telegram_verified,toolOnly:!!d.tool_only,emailOk:em[d.id],...pfFields(d)}))},
   async setStatus(id,status){const{error}=await this.sb.rpc("set_student_status",{target:id,new_status:status});if(error)throw error},
   async allTradesLite(){const{data,error}=await this.sb.from("trades").select("id,user_id,trade_date,symbol,account,pnl,data").limit(20000);if(error)throw error;return data.map(r=>({...(r.data||{}),id:r.id,user_id:r.user_id,shots:[]}))},
   /* affiliate / coupon click counter (insert by anyone, read by admin only) */
@@ -2889,7 +2889,7 @@ document.addEventListener("click",e=>{const p=$("#ntfPanel");if(p&&!p.classList.
 setInterval(ntfRefresh,30000);
 /* admin: keep the "ready to approve" list fresh for the bell (every 3 minutes) */
 async function rqReadyLoad(){if(!S.me||S.me.role!=="admin"||!API||!API.listProfiles)return;
-  try{const P=await API.listProfiles();S._rqReady=P.filter(p=>p.role!=="admin"&&p.status==="pending"&&p.tgOk&&p.emailOk!==false).map(p=>({id:p.id,name:p.name}));ntfRefresh()}catch(e){}}
+  try{const P=await API.listProfiles();S._rqReady=P.filter(p=>p.role!=="admin"&&!p.toolOnly&&p.status==="pending"&&p.tgOk&&p.emailOk!==false).map(p=>({id:p.id,name:p.name}));ntfRefresh()}catch(e){}}
 setInterval(rqReadyLoad,180000);
 /* one 3D background per section: galaxy (prop firms), bullish candles (journal), Fibonacci circles (stats),
    bearish candles (risk), Fibonacci retracement (plan) */
@@ -4238,7 +4238,7 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&(e.key==="k"|
 /* 📨 admin: weekly summary ready to copy or share on Telegram */
 
 /* ============ UPDATE BANNER: version.json changes on every publish -> ask the user to refresh ============ */
-const APP_VER="2026-12-13a";window.APP_V=APP_VER;
+const APP_VER="2026-12-13b";window.APP_V=APP_VER;
 (function updWatch(){let shown=false;
   const show=()=>{if(shown||document.getElementById("updBar"))return;shown=true;const b=document.createElement("div");b.id="updBar";b.setAttribute("role","status");
     b.innerHTML=`<span class="ub-ico">🚀</span><span class="ub-txt"><b>${I18N.t("New update available")}</b><small>${I18N.t("Refresh to get the latest version.")}</small></span><button class="ub-go">${I18N.t("Refresh")}</button><button class="ub-x" aria-label="${I18N.t("Later")}">✕</button>`;

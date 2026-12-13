@@ -106,9 +106,9 @@ async function vAdmin(el){
     return}
   S._admAuto=0;
   let clicks=null;try{clicks=API.affClicks?await API.affClicks():null}catch(e){clicks=null}
-  S._rqReady=profs.filter(p=>p.role!=="admin"&&p.status==="pending"&&p.tgOk&&p.emailOk!==false).map(p=>({id:p.id,name:p.name}));setTimeout(ntfRefresh,0);
+  S._rqReady=profs.filter(p=>p.role!=="admin"&&!p.toolOnly&&p.status==="pending"&&p.tgOk&&p.emailOk!==false).map(p=>({id:p.id,name:p.name}));setTimeout(ntfRefresh,0);
   const stOf=p=>p.status||"approved";
-  const pending=profs.filter(p=>p.role!=="admin"&&stOf(p)==="pending").sort((a,b)=>(a.created_at||"").localeCompare(b.created_at||""));
+  const pending=profs.filter(p=>p.role!=="admin"&&!p.toolOnly&&stOf(p)==="pending").sort((a,b)=>(a.created_at||"").localeCompare(b.created_at||""));
   const rejected=profs.filter(p=>p.role!=="admin"&&stOf(p)==="rejected");
   const students=profs.filter(p=>p.role!=="admin"&&stOf(p)==="approved");const wk=new Date();wk.setDate(wk.getDate()-7);const wkS=ymd(wk);const nd=nextTradingDay();
   const rows=students.map(s=>{const ts=trades.filter(t=>t.user_id===s.id);const c=calc(ts);const last=ts.map(t=>t.date).sort().pop()||"";
@@ -316,6 +316,7 @@ function admOrganize(el,D){const {profs,trades,plans,clicks,students,pending,dis
   if(!box.querySelector('[data-sec="requests"]').children.length)box.querySelector('[data-sec="requests"]').innerHTML=`<div class="card adm-empty">✅ <span>No pending requests.</span></div>`;
   if(!box.querySelector('[data-sec="affiliates"]').children.length)box.querySelector('[data-sec="affiliates"]').innerHTML=`<div class="card adm-empty"><span>No clicks recorded yet.</span></div>`;
   {const c=document.createElement("div");c.className="card err-card";box.querySelector('[data-sec="settings"]').appendChild(c);admErrors(c)}
+  {const c=document.createElement("div");c.className="card tacc-card";c.style.marginBottom="12px";box.querySelector('[data-sec="requests"]').prepend(c);toolAccessCard(c)}
   /* 📣 announcements: send (server function: saves it + Telegram to all students), list, delete */
   {const list=box.querySelector("#annList");
    const draw=async()=>{let A=[];try{A=API.announcements?await API.announcements():[]}catch(e){list.innerHTML=`<p class="mut" style="font-size:12px">${esc(I18N.t("Announcements are not set up yet on the server."))}</p>`;return}
@@ -353,6 +354,59 @@ function admOrganize(el,D){const {profs,trades,plans,clicks,students,pending,dis
   const show=k=>{S._admTab=k;$$(".adm-tabs [data-at]",box).forEach(b=>b.classList.toggle("on",b.dataset.at===k));$$(".adm-sec",box).forEach(s=>s.classList.toggle("on",s.dataset.sec===k))};
   $$("[data-at]",box).forEach(b=>b.onclick=()=>{show(b.dataset.at);window.scrollTo({top:0,behavior:"smooth"})});show(cur)}
 /* 🐞 app errors: screens that broke on members' devices (own error log: client_errors, kept 30 days, no personal data; admin-only read) */
+/* 🔑 Risk Tool access (Chrome add-on). Two lists: TRADEVERSITY students (signed in with their website account,
+   only students you accepted on the website can use that door) and people who are NOT students (they created a
+   Risk-Tool-only account in the add-on). You approve or deny every request by hand: nobody gets in automatically. */
+async function toolAccessCard(c){if(!c)return;const h=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">🔑 <span>Risk Tool access</span></h3>`;
+  c.innerHTML=h+`</div><div class="empty">…</div>`;
+  let R=[];try{const{data,error}=await Cloud.sb.rpc("admin_tool_access_list");if(error)throw error;R=data||[]}
+  catch(e){c.innerHTML=h+`</div><p class="mut" style="font-size:12px;margin:0"><span>Not set up yet: run the Risk Tool access SQL once in Supabase.</span></p>`;return}
+  const out=r=>r.kind==="outside",verified=r=>r.member_status==="approved";
+  const tgU=r=>(r.telegram||"").replace(/^@/,"").replace(/^https?:\/\/t\.me\//,"").trim();
+  const st={pending:"⏳ Waiting",approved:"✔ Has access",refused:"✖ Denied",revoked:"⛔ Removed"};
+  const who=r=>`<b data-notr>${esc(r.full_name||"—")}</b><div class="mut" style="font-size:11.5px" data-notr>${esc(r.email||"")}</div>${tgU(r)?`<a class="mut" style="font-size:11.5px" href="https://t.me/${encodeURIComponent(tgU(r))}" target="_blank" rel="noopener" data-notr>💬 @${esc(tgU(r))}</a>`:""}`;
+  const chk=(okv,yes,no)=>`<div style="font-size:11.5px">${okv?`<span class="dyes">✔ <span>${yes}</span></span>`:`<span class="dno">⚠️ <span>${no}</span></span>`}</div>`;
+  const proof=r=>out(r)
+    ?chk(r.email_confirmed,"Email confirmed","Email not confirmed yet")+chk(r.accepted,"Ticked: trades at own risk","Did not tick the risk box")+(r.note?`<div class="mut" style="font-size:11.5px;font-style:italic;margin-top:2px" data-notr>“${esc(r.note)}”</div>`:"")
+    :(verified(r)?`<span class="dyes">✅ <span>Verified TRADEVERSITY student</span></span>`:`<span class="dno">⚠️ <span>Not accepted on the website</span></span>`)+(r.telegram_verified?chk(true,"Telegram verified",""):"")+(r.note?`<div class="mut" style="font-size:11.5px;font-style:italic;margin-top:2px" data-notr>“${esc(r.note)}”</div>`:"");
+  const btns=r=>`${r.status!=="approved"?`<button class="btn sm pri" data-tacc="approved">✔ <span>Approve</span></button>`:""}${r.status==="pending"?`<button class="btn sm danger" data-tacc="refused">✖ <span>Deny</span></button>`:""}${r.status==="approved"?`<button class="btn sm danger" data-tacc="revoked">⛔ <span>Remove access</span></button>`:""}`;
+  const row=r=>`<tr data-tuid="${esc(r.user_id)}"><td>${who(r)}</td><td>${proof(r)}</td>
+    <td class="mono" data-notr>${esc(fmtDate(String(r.requested_at||"").slice(0,10)))}${r.asked_count>1?` · ${r.asked_count}×`:""}</td><td><span>${st[r.status]||esc(r.status)}</span></td>
+    <td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${btns(r)}</div></td></tr>`;
+  const tbl=(list,col)=>`<div class="tw"><table class="t"><tr><th>Person</th><th>${col}</th><th>Asked</th><th>Status</th><th></th></tr>${list.map(row).join("")}</table></div>`;
+  const group=(list,title,sub,col,cls)=>{const p=list.filter(r=>r.status==="pending"),a=list.filter(r=>r.status==="approved"),x=list.filter(r=>r.status!=="pending"&&r.status!=="approved");
+    return `<div class="rq-grp ${cls}" style="margin-top:10px"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 4px"><b class="rq-t">${title} <span class="rq-n" data-notr>${p.length}</span></b></div>
+      <p class="mut" style="font-size:12px;margin:0 0 6px"><span>${sub}</span></p>
+      ${p.length?tbl(p,col):`<p class="mut" style="font-size:12px;margin:0 0 6px"><span>No access requests waiting.</span></p>`}
+      ${a.length?`<details style="margin-top:6px"><summary class="rq-t">✔ <span>Have access</span> <span class="rq-n" data-notr>${a.length}</span></summary>${tbl(a,col)}</details>`:""}
+      ${x.length?`<details style="margin-top:4px"><summary class="rq-t">✖ <span>Denied or removed</span> <span class="rq-n" data-notr>${x.length}</span></summary>${tbl(x,col)}</details>`:""}</div>`};
+  const nP=R.filter(r=>r.status==="pending").length;
+  c.innerHTML=h+`${nP?`<span class="tag" style="background:var(--gold);color:#111" data-notr>${nP}</span>`:""}</div>
+    <p class="mut" style="margin:0;font-size:12px"><span>People ask from the Chrome add-on. Nobody gets in automatically: you approve or deny each one.</span></p>
+    ${group(R.filter(r=>!out(r)),"🎓 <span>TRADEVERSITY students</span>","Signed in with their website account. Only students you already accepted on the website can use this door: nothing to verify again.","On the website","ready")}
+    <div style="border:1px dashed var(--gold);border-radius:12px;padding:2px 10px 8px;margin-top:10px">${group(R.filter(out),"🌍 <span>Not TRADEVERSITY students</span>","They created a Risk Tool account in the add-on (no journal, no course). Check their details before you decide.","Details & confirmations","wait")}</div>`;
+  tAccSync(c,nP);
+  $$("[data-tacc]",c).forEach(b=>b.onclick=()=>{const id=b.closest("tr").dataset.tuid,v=b.dataset.tacc,r=R.find(x=>x.user_id===id)||{};
+    const go=async()=>{b.disabled=true;try{const{error}=await Cloud.sb.rpc("admin_set_tool_access",{target:id,new_status:v});if(error)throw error;
+        toast(I18N.t(v==="approved"?"Access approved":v==="refused"?"Request denied":"Access removed"));toolAccessCard(c)}
+      catch(e){b.disabled=false;toast(I18N.t("Could not save. Check your two-step login, then try again."))}};
+    if(v==="approved"&&out(r)&&!r.email_confirmed)confirmBox(I18N.t("This person has not confirmed their email yet. Approve anyway?"),go);
+    else if(v==="approved"&&!out(r)&&!verified(r))confirmBox(I18N.t("This person is not accepted on the website. Give them the Risk Tool anyway?"),go);
+    else if(v==="revoked")confirmBox(I18N.t("Remove this person's Risk Tool access? The tool locks at its next check (within 30 minutes), never in the middle of a trade."),go);
+    else go()})}
+/* Risk Tool requests waiting: count them on the Requests tab and in "Needs you" (the website lists are counted when the page is drawn; these arrive a moment later) */
+function tAccSync(c,nP){const adm=c.closest(".adm");if(!adm)return;
+  const sec=c.closest('[data-sec="requests"]'),em=sec&&sec.querySelector(":scope > .adm-empty");if(em&&nP)em.remove();
+  const tb=adm.querySelector('.adm-tabs [data-at="requests"]');
+  if(tb){if(tb.dataset.base===undefined){const n0=tb.querySelector(".adm-n");tb.dataset.base=n0?(parseInt(n0.textContent,10)||0):0}
+    const tot=(+tb.dataset.base)+nP;let n=tb.querySelector(".adm-n");
+    if(tot){if(!n){n=document.createElement("span");n.className="adm-n";n.setAttribute("data-notr","");tb.append(" ",n)}n.textContent=tot}else if(n)n.remove()}
+  const ib=adm.querySelector(".adm-inbox");if(!ib)return;let it=ib.querySelector(".adm-it.tacc");
+  if(nP){const e2=ib.querySelector(":scope > .adm-empty");if(e2)e2.remove();
+    if(!it){it=document.createElement("div");it.className="adm-it hot tacc";ib.querySelector("h3").after(it)}
+    it.innerHTML=`<span class="adm-ic">🔑</span><div class="adm-tx"><div><b data-notr>${nP}</b> <span>${nP===1?"Risk Tool access request waiting":"Risk Tool access requests waiting"}</span></div></div><button type="button" class="btn sm"><span>Open requests</span> ›</button>`;
+    it.querySelector("button").onclick=()=>{if(tb)tb.click()}}
+  else if(it){it.remove();if(!ib.querySelector(".adm-it"))ib.insertAdjacentHTML("beforeend",`<div class="adm-empty">✅ <span>All clear. Nothing needs you right now.</span></div>`)}}
 async function admErrors(c){const h=`<h3>🐞 <span>App errors · 7 days</span>`;c.innerHTML=h+`</h3><div class="empty">…</div>`;
   let R=[];try{const{data,error}=await Cloud.sb.from("client_errors").select("at,ver,page,msg,src,line").gte("at",new Date(Date.now()-7*864e5).toISOString()).order("at",{ascending:false}).limit(300);if(error)throw error;R=data||[]}
   catch(e){c.innerHTML=h+`</h3><p class="mut" style="font-size:12px;margin:0"><span>The error log is not set up yet on the server.</span></p>`;return}

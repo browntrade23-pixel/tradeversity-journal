@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Security check</title>
+<!-- The Risk Tool Chrome add-on shows this page inside its own sign-in window: it holds the same Cloudflare
+     security check as the website, and hands the one-time check result to the add-on only (nothing else). -->
+<style>html,body{margin:0;background:transparent;overflow:hidden}body{display:flex;justify-content:center;align-items:center;min-height:68px}</style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=trtReady" async defer></script>
+</head>
+<body>
+<div id="w"></div>
+<script>
+(function () {
+  var anc = (location.ancestorOrigins && location.ancestorOrigins[0]) || "";
+  var to = /^chrome-extension:\/\/[a-p]{32}$/.test(anc) ? anc : ""; // only the add-on's own window gets the result
+  var id = null;
+  function send(t) { if (to) try { parent.postMessage({ trtCaptcha: t || "" }, to); } catch (e) {} }
+  window.trtReady = function () {
+    if (!to) { document.getElementById("w").textContent = "Open this from the Risk Tool add-on."; return; }
+    id = turnstile.render("#w", { sitekey: "0x4AAAAAAGTiqA6fP9YjsjZD", theme: "dark", callback: send,
+      "expired-callback": function () { send(""); }, "error-callback": function () { send(""); } });
+  };
+  window.addEventListener("message", function (e) {
+    if (!to || e.origin !== to || !e.data || !e.data.trtReset || id === null) return;
+    send(""); try { turnstile.reset(id); } catch (x) {}
+  });
+})();
+</script>
+</body>
+</html>
