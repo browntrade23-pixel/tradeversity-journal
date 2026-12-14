@@ -383,9 +383,10 @@ async function toolAccessCard(c){if(!c)return;const h=`<div class="row" style="j
   const nP=R.filter(r=>r.status==="pending").length;
   c.innerHTML=h+`${nP?`<span class="tag" style="background:var(--gold);color:#111" data-notr>${nP}</span>`:""}</div>
     <p class="mut" style="margin:0;font-size:12px"><span>People ask from the Chrome add-on. Nobody gets in automatically: you approve or deny each one.</span></p>
+    <div class="tacc-open" style="margin-top:8px"></div>
     ${group(R.filter(r=>!out(r)),"🎓 <span>TRADEVERSITY students</span>","Signed in with their website account. Only students you already accepted on the website can use this door: nothing to verify again.","On the website","ready")}
     <div style="border:1px dashed var(--gold);border-radius:12px;padding:2px 10px 8px;margin-top:10px">${group(R.filter(out),"🌍 <span>Not TRADEVERSITY students</span>","They created a Risk Tool account in the add-on (no journal, no course). Check their details before you decide.","Details & confirmations","wait")}</div>`;
-  tAccSync(c,nP);
+  tAccSync(c,nP);tAccOpen($(".tacc-open",c));
   $$("[data-tacc]",c).forEach(b=>b.onclick=()=>{const id=b.closest("tr").dataset.tuid,v=b.dataset.tacc,r=R.find(x=>x.user_id===id)||{};
     const go=async()=>{b.disabled=true;try{const{error}=await Cloud.sb.rpc("admin_set_tool_access",{target:id,new_status:v});if(error)throw error;
         toast(I18N.t(v==="approved"?"Access approved":v==="refused"?"Request denied":"Access removed"));toolAccessCard(c)}
@@ -394,6 +395,19 @@ async function toolAccessCard(c){if(!c)return;const h=`<div class="row" style="j
     else if(v==="approved"&&!out(r)&&!verified(r))confirmBox(I18N.t("This person is not accepted on the website. Give them the Risk Tool anyway?"),go);
     else if(v==="revoked")confirmBox(I18N.t("Remove this person's Risk Tool access? The tool locks at its next check (within 30 minutes), never in the middle of a trade."),go);
     else go()})}
+/* 🔓 One switch: is the Risk Tool open for members? Closed = only the admins can use it (members' add-ons get
+   "not open yet" and stop asking). Founder's decision 14 Dec 2026: closed while the founder tests it. */
+async function tAccOpen(c){if(!c)return;let open=null;
+  try{const{data,error}=await Cloud.sb.rpc("risk_tool_open");if(error)throw error;open=!!data}
+  catch(e){c.innerHTML=`<p class="mut" style="font-size:12px;margin:0"><span>Open/close switch not set up yet: run stop_addon_loop_2026-12-14.sql once in Supabase.</span></p>`;return}
+  c.innerHTML=`<div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid ${open?"var(--green,#22c55e)":"var(--gold)"};border-radius:12px;padding:10px 12px">
+    <div><b>${open?"🔓 <span>Open for members</span>":"🔒 <span>Closed: only you (admin)</span>"}</b>
+    <div class="mut" style="font-size:12px"><span>${open?"Members with the add-on can sign in and ask for access. You still approve each one.":"Members cannot use the Risk Tool or ask for access. Your own add-on works as usual."}</span></div></div>
+    <button type="button" class="btn sm ${open?"danger":"pri"}" data-topen="${open?0:1}">${open?"🔒 <span>Close it again</span>":"🔓 <span>Open the Risk Tool for members</span>"}</button></div>`;
+  const b=$("[data-topen]",c);b.onclick=async()=>{b.disabled=true;
+    try{const{error}=await Cloud.sb.rpc("admin_set_risk_tool_open",{p_open:b.dataset.topen==="1"});if(error)throw error;
+      toast(I18N.t(b.dataset.topen==="1"?"The Risk Tool is now open for members":"The Risk Tool is closed: only you can use it"));tAccOpen(c)}
+    catch(e){b.disabled=false;toast(I18N.t("Could not save. Check your two-step login, then try again."))}}}
 /* Risk Tool requests waiting: count them on the Requests tab and in "Needs you" (the website lists are counted when the page is drawn; these arrive a moment later) */
 function tAccSync(c,nP){const adm=c.closest(".adm");if(!adm)return;
   const sec=c.closest('[data-sec="requests"]'),em=sec&&sec.querySelector(":scope > .adm-empty");if(em&&nP)em.remove();
