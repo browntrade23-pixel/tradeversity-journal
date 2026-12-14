@@ -1,7 +1,7 @@
 # Uptime alerts for TRADEVERSITY (free, no extra account).
 # Every 15 minutes GitHub checks the site and the services it needs. If something is down
 # (after retries), it opens ONE issue "[Uptime] ... is down" and mentions the owner, so GitHub
-# emails you. When everything works again it comments "back up" and closes the issue.
+# emails you, and the run turns red (GitHub's 'run failed' email). After 2 good checks in a row it closes the issue.
 # Only public addresses are used (the Supabase key read from the live page is the public anon key).
 # Note: GitHub pauses scheduled jobs in a repo with no activity for 60 days; any push restarts them.
 name: Uptime check
@@ -26,17 +26,19 @@ jobs:
         run: |
           import json, os, re, time, urllib.request, urllib.error
           SITE = "https://jointradeversity.com"; SB = "https://szovzzkukzuytkzieuae.supabase.co"
-          def req(url, method="GET", headers=None):
-              h = {"User-Agent": "TradeversityUptime/1.0", **(headers or {})}
-              for i in range(3):
+          def req(url, method="GET", headers=None, data=None, timeout=25, tries=3):
+              h = {"User-Agent": "TradeversityUptime/1.1", **(headers or {})}
+              for i in range(tries):
                   try:
-                      r = urllib.request.urlopen(urllib.request.Request(url, method=method, headers=h), timeout=25)
+                      r = urllib.request.urlopen(urllib.request.Request(url, data=data, method=method, headers=h), timeout=timeout)
                       return r.status, r.read()
                   except urllib.error.HTTPError as e:
-                      if e.code < 500 or i == 2: return e.code, b""
+                      if e.code < 500 or i == tries - 1: return e.code, e.read() or b""
                   except Exception as e:
-                      if i == 2: return 0, str(e).encode()
+                      if i == tries - 1: return 0, str(e).encode()
                   time.sleep(20)
+          def timed(*a, **k):
+              t = time.time(); st, b = req(*a, **k); return st, b, time.time() - t
           fails, lines = [], []
           def check(name, ok, detail):
               lines.append(("OK   " if ok else "DOWN ") + name + " · " + detail)
@@ -49,14 +51,43 @@ jobs:
           st, b = req(SITE + "/version.json?t=" + str(int(time.time())))
           check("Version file", st == 200 and b"\"v\"" in (b or b""), f"HTTP {st}")
           sbh = {"apikey": key, "Authorization": "Bearer " + key} if key else {}
-          st, _ = req(SB + "/auth/v1/health", headers=sbh); check("Sign-up and login (Supabase)", st == 200, f"HTTP {st}")
-          st, _ = req(SB + "/rest/v1/", headers=sbh); check("Database", st in (200, 401), f"HTTP {st}")
+          # 14 Dec 2026 lesson: the server ran out of memory. /rest/v1/ still answered 401 from the gateway (counted as OK),
+          # /auth/v1/health still answered 200, but members' data gave 503 PGRST002, logins took 24 s and every
+          # "not a robot" check failed. So: test a REAL database call and real login speed, with time limits.
+          jh = {**sbh, "Content-Type": "application/json"}
+          slow = []
+          worst = None
+          for i in range(2):  # 2 samples, 30 s apart: one hiccup is not an outage
+              st, b, dt = timed(SB + "/rest/v1/rpc/client_errors_count", method="POST", headers=jh, data=b'{"hours":1}', timeout=15, tries=1)
+              bad = st != 200 or b"PGRST" in (b or b"") or dt > 10
+              worst = (st, dt, (b or b"")[:80]) if bad or worst is None else worst
+              if not bad: break
+              if i == 0: time.sleep(30)
+          st, dt, b = worst
+          check("Database (members' journals)", not (st != 200 or b"PGRST" in b or dt > 10), f"HTTP {st} in {dt:.1f}s " + ("PGRST002 = server out of memory? restart the project" if b"PGRST" in b else ""))
+          if st == 200 and dt > 4: slow.append(f"database {dt:.1f}s")
+          st, b, dt = timed(SB + "/auth/v1/health", headers=sbh, timeout=15, tries=2)
+          check("Sign-up and login (Supabase)", st == 200 and dt < 10, f"HTTP {st} in {dt:.1f}s")
+          if st == 200 and dt > 3: slow.append(f"login {dt:.1f}s")
+          # The "not a robot" path: Supabase must ask Cloudflare and refuse a FAKE token quickly with
+          # invalid-input-response. A timeout / 500 "verification process failed" = members can't log in.
+          st, b, dt = timed(SB + "/auth/v1/token?grant_type=password", method="POST", headers=jh, timeout=20, tries=1,
+                            data=json.dumps({"email": "uptime-probe@example.com", "password": "x1234567", "gotrue_meta_security": {"captcha_token": "uptime-probe"}}).encode())
+          ok = b"invalid-input-response" in (b or b"") and dt < 10
+          secret = b"invalid-input-secret" in (b or b"") or b"missing-input-secret" in (b or b"")
+          check("Robot check at login (Supabase + Cloudflare)", ok, f"HTTP {st} in {dt:.1f}s" + (": Turnstile SECRET is wrong in Supabase" if secret else "" if ok else ": " + (b or b"")[:80].decode("utf-8", "replace")))
           st, _ = req(SB + "/functions/v1/course", method="OPTIONS", headers={"Origin": SITE, "Access-Control-Request-Method": "POST"})
           check("Course server", st in (200, 204), f"HTTP {st}")
           st, b = req(SB + "/functions/v1/telegram-verify?check=telegram")
           check("Telegram bot", st == 200, f"HTTP {st}")
           st, _ = req(SITE + "/download/player.json"); check("Cerebra PC update feed", st == 200, f"HTTP {st}")
           st, _ = req(SITE + "/download/android.json"); check("Cerebra Android update feed", st == 200, f"HTTP {st}")
+          lk = req(SITE + "/links.html")[1] or b""
+          m = re.search(rb"discord\.gg/([A-Za-z0-9]+)", lk)
+          if m:
+              st, _ = req("https://discord.com/api/v10/invites/" + m.group(1).decode(), headers={"User-Agent": "Mozilla/5.0"})
+              check("Discord invite on the site", st == 200, f"HTTP {st} (404 = expired: make a new one that never expires)")
+          if slow: lines.append("SLOW " + ", ".join(slow) + " (early sign of the out-of-memory problem)")
           print("\n".join(lines))
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write("down=" + ("1" if fails else "0") + "\n")
@@ -73,10 +104,21 @@ jobs:
           now=$(date -u +"%Y-%m-%d %H:%M UTC")
           if [ "$DOWN" = "1" ]; then
             if [ -z "$open" ]; then
-              printf '@%s TRADEVERSITY: something is down (checked %s, after 3 tries).\n\n%s\n\nThis issue closes by itself when everything works again.\n' "$OWNER" "$now" "$REPORT" > body.md
+              printf '@%s TRADEVERSITY: something is down (checked %s).\n\n%s\n\nFirst thing to try: run tools/site-doctor.py on the PC. If the database says PGRST002 or login is slow, restart the Supabase project (Settings > General > Restart project).\n\nThis issue closes by itself after 2 good checks in a row.\n' "$OWNER" "$now" "$REPORT" > body.md
               gh issue create --title "[Uptime] TRADEVERSITY: something is down" --body-file body.md
-            fi  # already open: stay quiet (no email every 15 minutes)
+            else
+              last=$(gh issue view "$open" --json comments --jq '.comments[-1].body // ""')
+              case "$last" in "Looks OK"*) gh issue comment "$open" --body "Down again ($now): $REPORT";; esac
+            fi
           elif [ -n "$open" ]; then
-            gh issue comment "$open" --body "Back up: everything works again ($now)."
-            gh issue close "$open"
+            last=$(gh issue view "$open" --json comments --jq '.comments[-1].body // ""')
+            case "$last" in
+              "Looks OK"*) gh issue comment "$open" --body "Back up: 2 good checks in a row ($now)."; gh issue close "$open";;
+              *) gh issue comment "$open" --body "Looks OK ($now). Closing after one more good check.";;
+            esac
           fi
+      - name: Turn this run red when something is down (GitHub then emails you)
+        if: steps.check.outputs.down == '1'
+        run: |
+          echo "Something is down. See the [Uptime] issue."
+          exit 1
