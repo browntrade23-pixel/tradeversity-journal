@@ -676,6 +676,42 @@ html[lang=ar] .coach-t,html[lang=ar] .quote .qby{letter-spacing:0}
 .st-delbox{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:rgba(239,83,80,.08);border:1px solid rgba(239,83,80,.35);margin:6px 0 10px}
 .st-danger{background:var(--red);border-color:var(--red);color:#fff}.st-danger:disabled{opacity:.4;cursor:not-allowed}
 /* free indicator page */
+.ind-tabs{margin:2px 0 14px;max-width:100%;overflow-x:auto}.ind-tabs button{white-space:nowrap}.ind-tabs button.on{background:rgba(59,130,246,.22);color:var(--text)}
+.ind-risk{grid-template-columns:1fr}
+/* Risk Tool: closed until the final release (17 Dec 2026) */
+.rk{--rk:#f5b942;padding:22px 20px;border-color:rgba(245,185,66,.35);background:radial-gradient(90% 70% at 100% 0%,rgba(245,185,66,.10),transparent 60%),radial-gradient(80% 60% at 0% 100%,rgba(59,130,246,.10),transparent 60%),var(--panel);margin-bottom:12px}
+html[data-theme=light] .rk{--rk:#a86b0c}
+.rk-kick{color:var(--rk);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.rk-name{color:var(--muted);font-size:14px;margin-top:6px}
+.rk-h{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:4px 0 6px}.rk-g{color:var(--rk)}
+.rk-lead{margin:0 0 14px}
+.rk-bar{height:8px;border-radius:9px;background:var(--line2);overflow:hidden}
+.rk-bar i{display:block;height:100%;width:75%;border-radius:9px;background:linear-gradient(90deg,#c47f12,var(--rk),#ffd77a,var(--rk));background-size:200% 100%;animation:rkRun 3s linear infinite}
+@keyframes rkRun{to{background-position:-200% 0}}
+.rk-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 18px;font-size:13px}
+.rk-steps .ok{color:var(--text)}.rk-steps .wait{color:var(--rk);font-weight:600;text-align:right}
+.rk-peek{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.rk-win{background:#0b0b0d;border:1px solid rgba(240,176,60,.45);border-radius:12px;padding:8px;box-shadow:0 12px 30px -14px rgba(245,185,66,.45)}
+.rk-wtop{height:16px;border-radius:5px;background:#1e3a8a;margin-bottom:8px}
+.rk-wdir{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rk-wdir b{height:30px;border-radius:8px;background:#0f766e}.rk-wdir b+b{background:#2a1a24;border:1px solid #4a2a3c}
+.rk-wnum{color:#f5b942;font-size:26px;font-weight:700;text-align:center;margin-top:6px;line-height:1}
+.rk-wsm{color:#8b94a7;font-size:12px;text-align:center;margin-bottom:6px}
+.rk-wtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.rk-wtiles b{height:22px;border-radius:5px;background:#1a1a1f}
+.rk-wbtn{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.rk-wbtn b{height:22px;border-radius:7px;background:#14532d}.rk-wbtn b+b{background:#1a1a1f;border:1px solid #333}
+.rk-pkt{font-weight:600;margin-bottom:8px}
+.rk-pi{display:flex;gap:10px;margin:8px 0}.rk-ar{color:var(--rk);font-weight:700;font-size:16px;line-height:1.2}
+[dir=rtl] .rk-ar{display:inline-block;transform:scaleX(-1)}
+.rk-pi b{display:block;font-size:14px}.rk-pi span{color:var(--muted);font-size:13px}
+.rk-ph{margin:20px 0 10px;font-size:14px}
+.rk-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rk-plan{border:1px solid var(--line2);border-radius:12px;padding:14px 8px;text-align:center;background:var(--panel2)}
+.rk-plan b{display:block;font-size:15px}.rk-plan span{display:block;color:var(--muted);font-size:12px;margin-top:4px}.rk-plan em{display:block;font-style:normal;margin-top:8px;opacity:.85}
+.rk-plan.best{border-color:var(--rk)}.rk-plan.best b{color:var(--rk)}
+.rk-cta{text-align:center;margin-top:20px}
+.rk-lock{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;border:1px solid rgba(245,185,66,.5);color:var(--rk);background:rgba(245,185,66,.07);font-weight:600;cursor:not-allowed;user-select:none}
+.rk-cta p{margin:10px 0 0;font-size:13px}
+@media(max-width:620px){.rk-peek{grid-template-columns:1fr}.rk-win{width:100%;max-width:210px;margin:0 auto}.rk-steps{grid-template-columns:1fr 1fr}.rk-steps .wait{text-align:left}.rk-plans{gap:6px}}
+@media(prefers-reduced-motion:reduce){.rk-bar i{animation:none}}
 .ind-card{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;padding:16px;border-color:rgba(59,130,246,.4);background:radial-gradient(110% 80% at 100% 0%,rgba(59,130,246,.12),transparent 60%),var(--panel);margin-bottom:12px}
 @media(max-width:820px){.ind-card{grid-template-columns:1fr}}
 .ind-shot{border-radius:12px;overflow:hidden;border:1px solid var(--line2);background:#000;align-self:start}
@@ -2297,7 +2333,7 @@ html:not([data-theme=light]) input[type=checkbox],html:not([data-theme=light]) i
  addEventListener("unhandledrejection",function(e){var r=e&&e.reason;if(r&&r.stack&&outside(r.stack))return;push("Unhandled: "+(r&&(r.message||r)),r&&r.stack&&(String(r.stack).match(/https?:[^\s)]+?\.js/)||[])[0],0)});
  window.__errSend=send})();</script>
 <script src="e2t-promo.js"></script><!-- Earn2Trade current offer, updated twice a day by a GitHub robot -->
-<script src="i18n.js?v=2026-12-14a"></script>
+<script src="i18n.js?v=2026-12-17a"></script>
 <!-- the firm list stays here (trade costs use it); news explanations, the indicator video, the tour video, the Cerebra intro and
      the prop firm prices / codes / translations load only when a page needs them (see need() in the app script) -->
 <script src="propfirms.js"></script>
@@ -2484,7 +2520,7 @@ const Cloud={
     if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)throw new Error("already registered");   /* Supabase's hidden "email taken" answer */
     if(!data.session)return {needsConfirm:true};return {user:await this.profile(data.user.id),needsConfirm:false}},
   async verifyCode(email,token){const{data,error}=await this.sb.auth.verifyOtp({email,token,type:"signup"});if(error)throw error;return await this.profile(data.user.id)},
-  async resendCode(email){const{error}=await this.sb.auth.resend({type:"signup",email,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error},
+  async resendCode(email){const captchaToken=await Captcha.token();const{error}=await this.sb.auth.resend({type:"signup",email,options:{emailRedirectTo:location.origin+location.pathname,captchaToken}});if(error)throw error},
   async signOut(){this._out=true;try{await this.sb.auth.signOut()}finally{setTimeout(()=>{this._out=false},1500)}},
   fromRow(r){return {...(r.data||{}),id:r.id,user_id:r.user_id,shots:r.shots||[]}},
   /* _shotsPending = this trade's screenshots are still downloading: the row is saved WITHOUT the shots column, so the screenshots
@@ -2750,7 +2786,7 @@ const RHUB=[["risk","Risk calculator"],["consistency","Consistency rule"]],RHUBK
 const rhubLastKey=()=>"tv_rhub_"+((S.me&&S.me.id)||"x");
 function rhubLast(){try{const v=localStorage.getItem(rhubLastKey());return RHUBK.includes(v)?v:"risk"}catch(e){return "risk"}}
 const navKey=v=>HUBK.includes(v)?"trading":RHUBK.includes(v)?"riskmgmt":v;
-const VIEWS=[["today","Today"],["trading","My trading"],["course","Mentorship course"],["news","News"],["riskmgmt","Risk management"],["propfirms","Prop firm tracker"],["indicator","Free ICT indicator"],["about","About us"]];
+const VIEWS=[["today","Today"],["trading","My trading"],["course","Mentorship course"],["news","News"],["riskmgmt","Risk management"],["propfirms","Prop firm tracker"],["indicator","Tradeversity tools"],["about","About us"]];
 function renderTabs(){const t=$("#tabs");let h="";const tab=(k,l,c)=>`<button data-v="${k}" class="${c||""} ${navKey(S.view)===k?"on":""}"><span class="tico t-${k}">${ico(k)}</span><span>${l}</span></button>`;
   if(S.me.role==="admin")h+=tab("admin","Admin dashboard","admin");
   if(S.readonly)h+=tab("student","Student file","admin");
@@ -4238,7 +4274,7 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&(e.key==="k"|
 /* 📨 admin: weekly summary ready to copy or share on Telegram */
 
 /* ============ UPDATE BANNER: version.json changes on every publish -> ask the user to refresh ============ */
-const APP_VER="2026-12-15-pf";window.APP_V=APP_VER;
+const APP_VER="2026-12-17a";window.APP_V=APP_VER;
 (function updWatch(){let shown=false;
   const show=()=>{if(shown||document.getElementById("updBar"))return;shown=true;const b=document.createElement("div");b.id="updBar";b.setAttribute("role","status");
     b.innerHTML=`<span class="ub-ico">🚀</span><span class="ub-txt"><b>${I18N.t("New update available")}</b><small>${I18N.t("Refresh to get the latest version.")}</small></span><button class="ub-go">${I18N.t("Refresh")}</button><button class="ub-x" aria-label="${I18N.t("Later")}">✕</button>`;
@@ -4285,7 +4321,7 @@ function tourSteps(){const ph=innerWidth<821,nav=k=>ph?`#bnav [data-v="${k}"]`:`
     [ph?"#fab":'[data-td="trade"]',"＋","Log a trade","Tap here after each trade. ⚡ Quick log takes a few taps; add screenshots and notes later."],
     [nav("trading"),"📓","My trading","Your trading routine in one place. Journal: every trade with notes, emotions and screenshots. Statistics: win rate, calendar, CSV import. Tomorrow's plan: bias, key levels, max loss."],
     [nav("news"),"📰","Red news","Countdown, no-trade windows and what each news means."],
-    [ph?"#bnMore":nav("riskmgmt"),"🧰","Tools","Risk management (risk calculator + consistency rule), prop firm tracker with discounts, and our free ICT indicator."],
+    [ph?"#bnMore":nav("riskmgmt"),"🧰","Tools","Risk management (risk calculator + consistency rule), prop firm tracker with discounts, and Tradeversity tools (free ICT indicator and Risk Tool)."],
     ["#ntfBell","🔔","Notifications","Red news, journal and plan reminders, and announcements from Brown Algo."],
     ["#dispBtn","⚙️","Settings","Language, theme, background, this tour and log out are all here."],
     [null,"🚀","You're ready","Turn on the Telegram reminders in Tomorrow's plan, then log your first trade. Discipline is the edge nobody can copy."]]}
@@ -5344,8 +5380,44 @@ document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closes
     $("#instOk").onclick=closeModal}})();
 /* ============ Free ICT indicator (TradingView) ============ */
 const INDICATOR={name:"TRADEVERSITY NQ v1.3: Advanced ICT & Liquidity Engine",url:"",img:"brand/indicator-nq.png"};
-function vIndicator(el){const has=!!INDICATOR.url;
-  el.innerHTML=`<h1>Our free indicator for ICT traders</h1><p class="sub">Made by Tradeversity for Nasdaq futures traders. Free on TradingView.</p>
+/* (17 Dec 2026) "Tradeversity tools": two tabs, the ICT indicator and the Risk Tool (the tab you chose is kept for the visit) */
+function vIndicator(el){let k="ict";try{k=sessionStorage.getItem("tv_ind_tab")==="risk"?"risk":"ict"}catch(e){}
+  el.innerHTML=`<h1>Tradeversity tools</h1><p class="sub">Tools made by Tradeversity for Nasdaq futures traders.</p>
+   <div class="seg ind-tabs" role="tablist" aria-label="Tradeversity tools"><button type="button" role="tab" data-it="ict">📈 <span>Free ICT indicator</span></button><button type="button" role="tab" data-it="risk">🧮 <span>Tradeversity Risk Tool</span></button></div>
+   <div class="ind-pane"></div>`;
+  const pane=$(".ind-pane",el),go=t=>{k=t;try{sessionStorage.setItem("tv_ind_tab",t)}catch(e){}
+    $$(".ind-tabs button",el).forEach(b=>{const on=b.dataset.it===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false")});
+    if(t==="risk")indRisk(pane);else indICT(pane);try{I18N.apply&&I18N.apply(pane)}catch(e){}};
+  $$(".ind-tabs button",el).forEach(b=>b.onclick=()=>go(b.dataset.it));go(k)}
+/* (17 Dec 2026) closed until the final release - owner's picks: launch countdown look, big headline, sneak peek of the window, 3 locked plan cards, locked button */
+function indRisk(el){
+  el.innerHTML=`<div class="card rk">
+    <div class="rk-kick">Coming to Tradeversity</div>
+    <div class="rk-name" data-notr>Tradeversity Risk Tool</div>
+    <h2 class="rk-h"><span>Waiting for the</span> <span class="rk-g">final release</span></h2>
+    <p class="mut rk-lead">Built and tested by Tradeversity traders. Opening soon.</p>
+    <div class="rk-bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="3" aria-label="3 of 4 steps done"><i></i></div>
+    <div class="rk-steps"><span class="ok">✓ <span>Built</span></span><span class="ok">✓ <span>Tested</span></span><span class="ok">✓ <span>New design</span></span><span class="wait">⏳ <span>Final release</span></span></div>
+    <div class="rk-peek">
+     <div class="rk-win" aria-hidden="true"><div class="rk-wtop"></div><div class="rk-wdir"><b></b><b></b></div><div class="rk-wnum">11</div><div class="rk-wsm">contracts</div><div class="rk-wtiles"><b></b><b></b><b></b></div><div class="rk-wbtn"><b></b><b></b></div></div>
+     <div class="rk-pk"><div class="rk-pkt">A sneak peek of the window</div>
+      <div class="rk-pi"><span class="rk-ar">→</span><div><b>Size</b><span>Your contracts from your risk in dollars and your stop.</span></div></div>
+      <div class="rk-pi"><span class="rk-ar">→</span><div><b>Orders</b><span>Market or limit order with its stop and targets, in one click.</span></div></div>
+      <div class="rk-pi"><span class="rk-ar">→</span><div><b>Protection</b><span>Daily loss limit, max contracts and a pause after losses in a row.</span></div></div>
+     </div>
+    </div>
+    <h3 class="rk-ph">Plans at release</h3>
+    <div class="rk-plans">
+     <div class="rk-plan"><b>Monthly</b><span>Price at release</span><em>🔒</em></div>
+     <div class="rk-plan"><b>3 months</b><span>Price at release</span><em>🔒</em></div>
+     <div class="rk-plan best"><b>1 year</b><span>Price at release</span><em>🔒</em></div>
+    </div>
+    <div class="rk-cta"><span class="rk-lock" role="button" aria-disabled="true" tabindex="-1">🔒 <span>Opens at release</span></span>
+     <p class="mut"><span>Follow our Telegram channel for the date:</span> <a href="https://t.me/brown_algo" target="_blank" rel="noopener" data-notr>t.me/brown_algo</a></p></div>
+   </div>
+   <p class="mut pf-disc">ℹ️ <span>Education only, not financial advice. Trading involves risk. The tool's numbers are estimates.</span></p>`}
+function indICT(el){const has=!!INDICATOR.url;
+  el.innerHTML=`<h2>Our free indicator for ICT traders</h2><p class="sub">Made by Tradeversity for Nasdaq futures traders. Free on TradingView.</p>
    <div class="ind-note"><span class="ind-note-ic">💡</span><div><b>Remember</b><p>This indicator helps you with your drawings and chart annotations, to make them easy and fast. It is not made to take trades for you: your entries come from your plan and your own analysis.</p></div></div>
    <div class="card ind-vid"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">🎬 <span>Watch: what's inside and every setting</span></h3><span class="mut" style="font-size:12px">~1:30 · English + العربية</span></div><div id="tvxRoot"></div></div>
    <div class="card ind-card">
