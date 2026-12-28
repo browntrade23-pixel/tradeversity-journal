@@ -1,8 +1,9 @@
 """Reads Earn2Trade's current public offer and keeps the site's discount up to date.
 
 Earn2Trade applies its current offer to the partner code BROWN23 (checked 3 Dec 2026:
-BROWN23 at checkout = the same % as their public code). Their homepage carries the offer as data
-("initialOffer": dates, % per plan). This script:
+BROWN23 at checkout = the same % as their public code). The live offer is served by their offer address (API);
+the homepage carries a copy ("initialOffer": dates, % per plan) that can stay on an ended offer (seen 28 Dec 2026),
+so both are read and the one running today wins. This script:
   1. writes e2t-promo.js  (window.E2T_PROMO, read by the welcome ad, the pop-ups and the coupon box)
   2. sets the Earn2Trade % in propfirms-coupons.js (prop firm tracker) and logs the change in propfirms-updates.js
 Nothing is written when nothing changed. Exit code 1 if the offer can't be read (GitHub then emails the owner);
@@ -14,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = "https://www.earn2trade.com/"
+API = "https://www.earn2trade.com/api/offer/en"
 CODE, URL = "BROWN23", "https://www.earn2trade.com/?a_pid=BROWN23"
 OUT = ROOT / "e2t-promo.js"
 HIST = ROOT / "e2t-promo-history.json"  # every offer change, newest first (shown in the command center's Affiliate area)
@@ -68,14 +70,36 @@ def plain(s):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s or "")).strip()
 
 
+def dates(o):
+    return (o.get("startsAt") or o.get("date") or "")[:10], (o.get("endsAt") or o.get("expires") or "")[:10]
+
+
+def is_live(o, today):
+    starts, ends = dates(o)
+    return (not starts or starts <= today) and (not ends or today <= ends)
+
+
+def read_offer(today):
+    """The offer running today, from the live address first, then the homepage copy (None if neither can be read)."""
+    found = []
+    for name, get in (("live offer", lambda: json.loads(fetch(API))),
+                      ("homepage", lambda: obj_after(page_text(fetch(SRC)), "initialOffer"))):
+        try:
+            o = get()
+            if not isinstance(o, dict) or not isinstance(o.get("offer"), dict):
+                raise ValueError("no offer data found")
+            found.append(o)
+        except Exception as e:
+            print(f"::warning::Earn2Trade {name} could not be read: {e}")
+    # running today first, then the newest start date; on a tie the live address wins (max keeps the first)
+    return max(found, key=lambda o: (is_live(o, today), dates(o)[0])) if found else None
+
+
 def main():
-    try:
-        o = obj_after(page_text(fetch(SRC)), "initialOffer")
-    except Exception as e:
-        print(f"::error::Earn2Trade page could not be read: {e}")
-        return 1
-    if not o or not isinstance(o.get("offer"), dict):
-        print("::error::No 'initialOffer' found on earn2trade.com: the page changed, check e2t_promo.py")
+    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    o = read_offer(today)
+    if not o:
+        print("::error::Earn2Trade's offer could not be read anywhere: the site changed, check e2t_promo.py")
         return 1
     off = o["offer"]
     plans, base, pp = off.get("plans") or [], off.get("percent") or 0, off.get("planPercents") or {}
@@ -84,10 +108,7 @@ def main():
         v = [int(pp.get(p, base)) for p in plans if p.lower().startswith(prefix)]
         return min(v) if v else 0
 
-    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
-    ends = (o.get("endsAt") or o.get("expires") or "")[:10]
-    starts = (o.get("startsAt") or o.get("date") or "")[:10]
-    live = (not starts or starts <= today) and (not ends or today <= ends)
+    ends, live = dates(o)[1], is_live(o, today)
     tcp, gau, acc = (fam("tcp"), fam("gau"), fam("acc")) if live else (0, 0, 0)
     ann = o.get("announcement") or {}
     mo = re.search(r"first (\d+) months?", plain(ann.get("tcpLine", "")), re.I)
