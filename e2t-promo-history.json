@@ -1,5 +1,20 @@
 [
  {
+  "date": "2027-01-01",
+  "tcp": 50,
+  "gau": 30,
+  "acc": 30,
+  "months": null,
+  "ends": "2027-01-31",
+  "title": "New Year Special",
+  "prev": {
+   "tcp": 50,
+   "gau": 50,
+   "acc": 50,
+   "ends": "2026-12-31"
+  }
+ },
+ {
   "date": "2026-12-28",
   "tcp": 50,
   "gau": 50,
