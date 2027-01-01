@@ -1,4 +1,4 @@
-/* Prop firm tracker data. Last checked: December 2026.
+/* Prop firm tracker data. Last checked: January 2027.
    Sources: each firm's public rules as reported by review trackers in 2026, plus Algeria lists
    (bestprops.com "restricted in Algeria", reviewed against official sources Nov 12 2026; proptraderz.com 36-firm futures list).
    Rules change often: every firm page links to the official site. dz: yes = accepts Algeria, no = blocks Algeria,
@@ -6,7 +6,7 @@
    Rule lines are [label key, short text]. Label keys are in LABELS. Translations: propfirms-fr.js / propfirms-ar.js
    hold the same texts in the same order (one string per line). When you add or change a line here, change it there too. */
 (function(){
-const CHECKED="2026-12";
+const CHECKED="2027-01";
 const LABELS={t:"Profit target",dd:"Drawdown",dl:"Daily loss",cons:"Consistency",days:"Minimum days",news:"News",hold:"Overnight / weekend",
  size:"Contracts",fee:"Fees",split:"Profit split",min:"Minimum payout",freq:"Payout timing",cap:"Payout cap",buf:"Buffer",ban:"Not allowed",note:"Good to know",acct:"Account"};
 const F=[
@@ -21,7 +21,7 @@ const F=[
 {id:"apex",name:"Apex Trader Funding",type:"futures",site:"apextraderfunding.com",dz:"no",dzNote:"Algeria is on Apex's restricted-country list (84 countries in 2026).",
  sizes:["$25K","$50K","$100K","$150K"],plans:"EOD or Intraday (\"All New Apex\", March 2026)",
  eval:[["t","Yes"],["dd","Trailing: end-of-day or intraday (you choose)"],["dl","Only on EOD plans"],["cons","None in the evaluation"]],
- evalH:[["fee","Activation fee after passing: $109–$149 (or a pricier version without it)"],["ban","Exploiting sim fills, copying trades between different people"]],
+ evalH:[["fee","Activation fee after passing: about $89–$159 (or a pricier version without it)"],["ban","Exploiting sim fills, copying trades between different people"]],
  funded:[["cons","Best day ≤ 50% of profit when you ask for a payout (old accounts: 30%)"],["size","Contract limit until you reach the safety net"]],
  fundedH:[["buf","Balance must be above drawdown + $100 before the first payouts"],["cons","Breaking it does not fail you, but blocks the payout"],["note","Each funded account allows 6 payouts, then it ends"]],
  payout:[["days","5 qualifying days (not in a row)"],["min","$500"],["split","100%"],["cap","Grows with each payout (50K: $1,500 → $3,000)"]]},
@@ -33,12 +33,12 @@ const F=[
  fundedH:[["buf","You get the reserve only when the Master contract ends"],["cap","Capped first 3 payouts, no cap after"]],
  payout:[["freq","Every week (Wednesday)"],["split","100% of the first $10,000, then 90%"],["days","Up to 10 trading days before the first payout"]]},
 {id:"daytraders",name:"DayTraders.com",type:"futures",site:"daytraders.com",dz:"no",
- sizes:["$25K","$50K","$100K","$150K","$300K"],plans:"Trail, Static, EOD, S2F",
- eval:[["t","Yes"],["dd","Intraday trailing, static or end-of-day"],["cons","About 50%"]],
- evalH:[["fee","One-time fee (no subscription since March 2026)"]],
- funded:[["cons","Pro: about 30% · S2F: about 20%"]],
- fundedH:[["cap","Total withdrawals capped around $150,000"],["split","100% only on the first part of profits"]],
- payout:[["days","Qualifying days needed"],["split","Up to 100% on the first $25K"]]},
+ sizes:["$25K","$50K","$150K","$300K"],plans:"Spark, Static, Trail, EOD, S2F, Live",
+ eval:[["t","Yes"],["dd","Intraday trailing, static or end-of-day"],["cons","Best day ≤ 50% (Live: 25%)"],["days","2 days (Live: 8)"]],
+ evalH:[["fee","One-time fee, plus $5 activation"],["note","Spark: only one payout per trader ($300–$500)"]],
+ funded:[["cons","Best day ≤ 30% · S2F: 20%"]],
+ fundedH:[["cap","Total withdrawals capped around $150,000"],["cap","Max per payout: $1,000 (25K) to $5,000 (300K)"]],
+ payout:[["days","Qualifying days needed (S2F: 10 before the first payout)"],["split","100% on sim funded accounts · Live: 80%"]]},
 {id:"earn2trade",name:"Earn2Trade",type:"futures",site:"earn2trade.com",dz:"yes",
  sizes:["$25K","$50K","$100K","$150K","$200K"],plans:"Trader Career Path, Gauntlet Mini, Access",
  eval:[["t","Yes"],["dd","End-of-day"],["dl","Yes (Access: none)"],["days","No minimum"],["note","CME futures only"],["cons","Best day ≤ 30% (Access: 40%)"]],
@@ -76,11 +76,11 @@ const F=[
  payout:[["split","90%"],["min","$500 (Premier+: $250)"],["freq","About 24 hours after approval"]]},
 {id:"ftmofut",name:"FTMO Futures",type:"futures",site:"ftmo.com",dz:"yes",
  sizes:["$50K","$100K","$150K"],plans:"FTMO futures challenge: Growth, Pro",
- eval:[["t","Yes"],["dl","Yes"],["dd","Maximum loss"],["note","Works like FTMO CFD, but with futures"]],
- evalH:[["news","News and holding follow FTMO's general rules"]],
- funded:[["dd","Same risk limits as the evaluation"]],
- fundedH:[["freq","Every 14 days by default"]],
- payout:[["split","90%"]]},
+ eval:[["t","Yes"],["dl","Growth: none · Pro: yes (50K: $1,000)"],["dd","End-of-day trailing"],["cons","Best day ≤ 40% (Growth) or 50% (Pro)"]],
+ evalH:[["fee","Monthly fee, no activation fee"]],
+ funded:[["dd","Same drawdown as the evaluation"],["dl","Growth: a soft limit that only pauses the day (50K: $1,000) · Pro: same hard limit"]],
+ fundedH:[["days","Growth: 4 days of $150+ before a payout · Pro: 5 days of $200+ (50K)"],["cap","Growth: only 50% of your profit can be withdrawn at each payout"]],
+ payout:[["split","90%"],["cap","Growth: $2,500–$4,000 · Pro: $5,000–$8,000"]]},
 {id:"lucid",name:"Lucid Trading",type:"futures",site:"lucidtrading.com",dz:"no",
  sizes:["$25K","$50K","$100K","$150K"],plans:"LucidPro, LucidFlex, LucidDaily, LucidDirect",
  eval:[["dd","End-of-day trailing (LucidDaily: intraday or end of day)"],["days","No minimum"],["cons","LucidPro: none · LucidFlex: stricter"]],
@@ -124,9 +124,9 @@ const F=[
  fundedH:[["split","Your share depends on your level"]],
  payout:[["split","80% (Instant: 90%)"]]},
 {id:"toponefut",name:"Top One Futures",type:"futures",site:"toponefutures.com",dz:"no",
- sizes:["$25K","$50K","$100K","$150K"],plans:"Elite Access, Elite Daily, Ignite, Instant",
+ sizes:["$25K","$50K","$100K","$150K"],plans:"Elite Access, Elite Daily, Ignite, Instant, X-ZERO",
  eval:[["cons","Elite Access: none · Elite Daily: 40%"]],
- evalH:[["cons","Instant accounts are the strictest"]],
+ evalH:[["cons","Instant accounts are the strictest (X-ZERO: none)"],["note","Elite Access bought since the New Year offer: 3% target and static drawdown"]],
  funded:[["cons","15% (Ignite) to 40% (Elite)"]],
  fundedH:[["cons","Breaking it holds the payout, the account stays open"],["fee","About 2% payout fee"]],
  payout:[["split","90% (Ignite: 100%)"],["cap","1st payout 6% of start balance, then 5%, then 4%"]]},
@@ -188,12 +188,12 @@ const F=[
  fundedH:[["fee","3% payout fee (was 2%)"],["news","No news trading once funded"]],
  payout:[["split","Up to 90%"]]},
 {id:"brightfunded",name:"BrightFunded",type:"cfd",site:"brightfunded.com",dz:"yes",dzNote:"CFD program accepts Algeria. Its futures program does not.",
- sizes:["$5K","$10K","$25K","$50K","$100K","$200K"],plans:"Evaluation + Trade2Earn scaling",
- eval:[["dl","Yes"],["dd","Maximum total drawdown"]],
- evalH:[["ban","Hedging (even on correlated pairs) and EAs you did not write"]],
- funded:[["news","News window on funded accounts"]],
- fundedH:[["ban","Copying trades between accounts"]],
- payout:[["split","80%, up to 100% with scaling"],["fee","Evaluation fee refunded with the first payout"]]},
+ sizes:["$5K","$10K","$25K","$50K","$100K","$200K"],plans:"1-Step Daily, 2-Step Bright, Instant",
+ eval:[["t","1-Step: 10% · 2-Step: 8% then 5%"],["dl","1-Step and Instant: 3% · 2-Step: 4%"],["dd","1-Step: 6% intraday trailing · 2-Step: 8% static · Instant: 5% trailing"],["days","1-Step: none · 2-Step: 3 days"]],
+ evalH:[["ban","Tick scalping and copying other traders"]],
+ funded:[["news","No trades 5 min before/after restricted news"],["cons","Instant: best day ≤ 15% · others: none"]],
+ fundedH:[["ban","Copying trades between accounts"],["hold","Instant: no weekend holding, and open losses can never reach 1% of the account"],["buf","1-Step: 1% of the account always stays as a buffer"]],
+ payout:[["split","80% (90% with a paid add-on) · Instant: 90%"],["freq","1-Step: any trading day · 2-Step: after 14 days, then every 2 weeks"],["fee","Fee refunded only with a paid add-on"]]},
 {id:"e8",name:"E8 Markets",type:"cfd",site:"e8markets.com",dz:"no",
  sizes:["$5K","$10K","$25K","$50K","$100K","$150K","$200K","$400K","$500K"],plans:"E8 One, E8 Pro, Signature, E8 Zero",
  eval:[["cons","None in the evaluation"],["dd","E8 Zero: no trailing drawdown"]],
